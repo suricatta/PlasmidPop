@@ -10,6 +10,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
@@ -35,6 +37,9 @@
     "bench": "npm run build && node scripts/bench/open-scan.ts"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
     "3dmol": "^3.0.0",
     "dexie": "^4.4.7",
     "fflate": "^0.8.3",
@@ -48,6 +53,7 @@
     "@eslint/js": "^10.0.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@tauri-apps/cli": "^2.13.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.0.0",

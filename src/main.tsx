@@ -6,6 +6,8 @@ import { App } from './app/App';
 import { openFile } from './app/openFile';
 import { editorStore } from './app/state/editorStore';
 import { PHONE_QUERY } from './app/state/layout';
+import { WorkspaceSidebar } from './desktop/WorkspaceSidebar';
+import { isTauriDesktop } from './desktop/bridge';
 import { analysisClient } from './workers/analysisClient';
 import './styles.css';
 
@@ -17,7 +19,7 @@ if (container === null) {
 analytics.start(__APP_VERSION__, window.matchMedia(PHONE_QUERY).matches);
 
 // Offline support: the service worker is generated at build time (vite-plugin-pwa).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && !isTauriDesktop() && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       // Offline caching is a convenience; the app works without it.
@@ -47,7 +49,14 @@ launchQueue?.setConsumer((params) => {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    {isTauriDesktop() ? (
+      <div className="desktop-shell">
+        <WorkspaceSidebar />
+        <App />
+      </div>
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 );
 

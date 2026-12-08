@@ -41,6 +41,7 @@ import {
   writeTextToHandle,
 } from '@/storage';
 import { featureColor } from '@/view/featureColors';
+import { isTauriDesktop, saveDocumentToLocalDisk } from '@/desktop/bridge';
 
 import { analysisClient } from '@/workers/analysisClient';
 import { batchPool } from '@/workers/analysisPool';
@@ -1362,6 +1363,18 @@ export class PersistenceService {
     const suggested = downloadNameFor(target);
     // GenBank has nowhere for a read's qualities and trace; they stay here.
     if (target.history.present.read !== null) editorStore.noteReadLeftBehind('downloaded');
+    if (isTauriDesktop()) {
+      const saved = await saveDocumentToLocalDisk(
+        documentId,
+        target.history.present,
+        suggested,
+        'genbank',
+      );
+      if (saved === null) return;
+      editorStore.markDownloaded(documentId, saved);
+      this.noteInexact(target.warnings);
+      return;
+    }
     if (!supportsFileSystemAccess()) {
       downloadText(suggested, writeGenBank(target.history.present));
       editorStore.markDownloaded(documentId, suggested);
@@ -1394,6 +1407,16 @@ export class PersistenceService {
     const first = writeSnapGene(target.history.present, SNAPGENE_OPTIONS);
     const suggested = snapGeneFileName(target.history.present, first.extension);
     if (target.history.present.read !== null) editorStore.noteReadLeftBehind('downloaded');
+    if (isTauriDesktop()) {
+      const saved = await saveDocumentToLocalDisk(
+        documentId,
+        target.history.present,
+        suggested,
+        'snapgene',
+      );
+      if (saved !== null) editorStore.markDownloaded(documentId, saved);
+      return;
+    }
     if (!supportsFileSystemAccess()) {
       downloadBlob(
         suggested,

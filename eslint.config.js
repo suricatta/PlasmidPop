@@ -46,6 +46,7 @@ export default defineConfig(
       'dist-profile',
       'coverage',
       'node_modules',
+      'src-tauri/target',
       '.idea',
       '.stryker-tmp',
       'reports',

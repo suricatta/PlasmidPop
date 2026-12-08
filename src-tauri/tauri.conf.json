@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PlasmidPop Desktop",
+  "version": "1.28.0",
+  "identifier": "com.plasmidpop.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "PlasmidPop Desktop",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["gb", "gbk", "genbank", "gbff", "ape"],
+        "name": "GenBank Sequence",
+        "description": "GenBank DNA/Protein Sequence File",
+        "mimeType": "chemical/seq-na-genbank"
+      },
+      {
+        "ext": ["dna", "rna", "prot"],
+        "name": "SnapGene Sequence",
+        "description": "SnapGene Sequence File",
+        "mimeType": "application/vnd.snapgene"
+      },
+      {
+        "ext": ["fa", "fasta", "fna", "faa"],
+        "name": "FASTA Sequence",
+        "description": "FASTA Sequence File",
+        "mimeType": "chemical/seq-na-fasta"
+      },
+      {
+        "ext": ["ab1", "abi"],
+        "name": "Sanger Trace",
+        "description": "ABIF Sanger Sequencing Trace",
+        "mimeType": "application/octet-stream"
+      }
+    ]
+  }
+}
