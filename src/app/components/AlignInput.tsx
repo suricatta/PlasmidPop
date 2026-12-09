@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 
 import { type SeqDocument, unitName } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { SEQUENCE_FILE_ACCEPT } from '../openFile';
 import { pickerAccept } from '../pickerAccept';
@@ -72,7 +73,10 @@ export function AlignInput({ doc, align }: Props) {
               }}
             >
               {records.length <= BATCH_LIMIT && (
-                <option value={-1}>All {records.length.toLocaleString()} records</option>
+                <option value={-1}>
+                  {message('All') + ' '}
+                  {records.length.toLocaleString()} records
+                </option>
               )}
               {records.map((r, i) => (
                 <option key={i} value={i}>
@@ -122,10 +126,10 @@ export function AlignProgress({ align }: { readonly align: AlignRun }) {
       <span className="align-progress__label" aria-live="polite">
         {batch === null
           ? `${Math.floor(progress * 100)}%`
-          : `${batch.rows.length} of ${batch.total}`}
+          : message('{0} of {1}', [batch.rows.length, batch.total])}
       </span>
       <button type="button" className="button button--quiet button--small" onClick={align.cancel}>
-        Cancel
+        {message('Cancel')}
       </button>
     </div>
   );

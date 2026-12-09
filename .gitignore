@@ -51,3 +51,6 @@ bench-open-scan-*.csv
 
 # Unminified build for scripts/bench/open-profile.ts (#270)
 dist-profile
+
+# Local Windows preview executables
+/artifacts/

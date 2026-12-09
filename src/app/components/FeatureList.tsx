@@ -12,6 +12,7 @@ import {
   isStaleTranslation,
   translationFor,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import { featureColor } from '@/view/featureColors';
 import { type FeatureGroup, describeGroupMembers, groupFeatures } from '@/view/featureGroups';
 import {
@@ -79,11 +80,11 @@ function UnplacedSection({
   return (
     <details className="panel__details features__unplaced">
       <summary className="panel__details-summary">
-        <span className="panel__details-title">Not on this sequence</span>
+        <span className="panel__details-title">{message('Not on this sequence')}</span>
         <span className="panel__details-note">{kept.length}</span>
       </summary>
       <p className="panel__note">
-        Kept with the record and saved as read; they have no base here to draw.
+        {message('Kept with the record and saved as read; they have no base here to draw.')}
       </p>
       <ul className="features__list">
         {kept.map((u, i) => {
@@ -109,12 +110,12 @@ function UnplacedSection({
                   <button
                     type="button"
                     className="button button--quiet button--small feature-item__remove"
-                    aria-label={`Remove ${label ?? u.type} at ${location}`}
+                    aria-label={message('Remove {0} at {1}', [label ?? u.type, location])}
                     onClick={() => {
                       editorStore.apply({ type: 'removeUnplaced', index: i });
                     }}
                   >
-                    Remove
+                    {message('Remove')}
                   </button>
                 )}
               </div>
@@ -159,7 +160,7 @@ function RenameField({ feature }: { readonly feature: Feature }) {
     <input
       ref={inputRef}
       className="feature-row__rename"
-      aria-label="Feature name"
+      aria-label={message('Feature name')}
       value={value}
       onChange={(e) => {
         setValue(e.target.value);
@@ -209,22 +210,24 @@ function TranslationNotice({
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="Replace the stored /translation with the protein these bases give"
+            data-tip={message('Replace the stored /translation with the protein these bases give')}
             onClick={() => {
               setTranslation(translationFor(doc, feature));
             }}
           >
-            Update /translation
+            {message('Update /translation')}
           </button>
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="Remove the stored /translation; the protein is still shown from the bases"
+            data-tip={message(
+              'Remove the stored /translation; the protein is still shown from the bases',
+            )}
             onClick={() => {
               setTranslation(null);
             }}
           >
-            Remove /translation
+            {message('Remove /translation')}
           </button>
         </div>
       )}
@@ -249,7 +252,7 @@ function StructureAction({ protein }: { readonly protein: boolean }) {
           editorStore.requestStructure();
         }}
       >
-        Structure…
+        {message('Structure…')}
       </button>
     </div>
   );
@@ -294,7 +297,9 @@ function ProteinDownloadAction({
           );
         }}
       >
-        {count === 1 ? 'Download protein' : `Download protein (${String(count)} CDS)`}
+        {count === 1
+          ? message('Download protein')
+          : message('Download protein ({0} CDS)', [String(count)])}
       </button>
     </div>
   );
@@ -360,7 +365,7 @@ function GroupNotice({
                 editorStore.pickTranscript(gene, transcriptKey(feature));
               }}
             >
-              Show only this transcript
+              {message('Show only this transcript')}
             </button>
           )}
           {others !== null && gene !== undefined && gene !== '' && (
@@ -376,8 +381,13 @@ function GroupNotice({
               }}
             >
               {n === 2
-                ? `Remove the other ${group.kind === 'transcripts' ? 'transcript' : 'copy'}`
-                : `Remove the other ${String(n - 1)} ${group.kind === 'transcripts' ? 'transcripts' : 'copies'}`}
+                ? message('Remove the other {0}', [
+                    group.kind === 'transcripts' ? 'transcript' : 'copy',
+                  ])
+                : message('Remove the other {0} {1}', [
+                    String(n - 1),
+                    group.kind === 'transcripts' ? 'transcripts' : 'copies',
+                  ])}
             </button>
           )}
         </div>
@@ -419,12 +429,13 @@ function PickedNotice({
         <button
           type="button"
           className="button button--quiet button--small"
-          data-tip={`Draw every ${gene} transcript again, and list them here`}
+          data-tip={message('Draw every {0} transcript again, and list them here', [gene])}
           onClick={() => {
             editorStore.pickTranscript(gene, null);
           }}
         >
-          Show all {String(n)} {gene} transcripts
+          {message('Show all') + ' '}
+          {String(n)} {gene} transcripts
         </button>
         {remove !== null && (
           <>
@@ -438,8 +449,8 @@ function PickedNotice({
               }}
             >
               {n === 2
-                ? 'Remove the other transcript'
-                : `Remove the other ${String(n - 1)} transcripts`}
+                ? message('Remove the other transcript')
+                : message('Remove the other {0} transcripts', [String(n - 1)])}
             </button>
           </>
         )}
@@ -475,15 +486,18 @@ function TypeFilter({
   const [open, setOpen] = useState(false);
   const { shown, folded } = foldChips(chips);
   return (
-    <div className="features__filter" role="group" aria-label="Filter by type">
+    <div className="features__filter" role="group" aria-label={message('Filter by type')}>
       <button
         type="button"
         className="button button--small button--toggle features__chip"
         aria-pressed={all}
-        aria-label={`All types, ${total.toLocaleString()} ${total === 1 ? 'feature' : 'features'}`}
+        aria-label={message('All types, {0} {1}', [
+          total.toLocaleString(),
+          total === 1 ? 'feature' : 'features',
+        ])}
         onClick={onClear}
       >
-        <span className="features__chip-type">All</span>
+        <span className="features__chip-type">{message('All')}</span>
         <span className="features__chip-count" aria-hidden="true">
           {total.toLocaleString()}
         </span>
@@ -514,7 +528,7 @@ function TypeFilter({
             setOpen((o) => !o);
           }}
         >
-          {open ? 'Fewer types' : `+${String(folded)} more`}
+          {open ? message('Fewer types') : message('+{0} more', [String(folded)])}
         </button>
       )}
     </div>
@@ -610,14 +624,17 @@ export function FeatureList({ doc, reader = false }: Props) {
   // The library of parts is DNA, so a protein has nothing to look for (#66).
   const detect = !reader && documentId !== null && hasTool(doc, 'detectFeatures');
   return (
-    <aside className="features" aria-label="Features">
+    <aside className="features" aria-label={message('Features')}>
       <div className="features__header">
         <h2 className="features__title">
-          Features{' '}
+          {message('Features')}{' '}
           <span className="features__count">
             {chosen.length === 0
               ? features.length
-              : `${rows.length.toLocaleString()} of ${features.length.toLocaleString()}`}
+              : message('{0} of {1}', [
+                  rows.length.toLocaleString(),
+                  features.length.toLocaleString(),
+                ])}
           </span>
         </h2>
         {detect && <DetectFeaturesButton documentId={documentId} doc={doc} />}
@@ -632,7 +649,7 @@ export function FeatureList({ doc, reader = false }: Props) {
               editorStore.setHiddenFeatureTypes([]);
             }}
           >
-            Show all
+            {message('Show all')}
           </button>
         </p>
       )}
@@ -646,7 +663,7 @@ export function FeatureList({ doc, reader = false }: Props) {
               editorStore.setTranscriptPicks(new Map());
             }}
           >
-            Show all
+            {message('Show all')}
           </button>
         </p>
       )}
@@ -656,8 +673,10 @@ export function FeatureList({ doc, reader = false }: Props) {
       {features.length === 0 ? (
         <p className="features__empty">
           {reader
-            ? 'No features yet. Select some bases and choose Add feature.'
-            : 'No features yet. Select some bases and choose Add feature, or let Detect features find the common ones.'}
+            ? message('No features yet. Select some bases and choose Add feature.')
+            : message(
+                'No features yet. Select some bases and choose Add feature, or let Detect features find the common ones.',
+              )}
         </p>
       ) : (
         <>
@@ -686,7 +705,8 @@ export function FeatureList({ doc, reader = false }: Props) {
                   setChosen((c) => toggleType(c, filteredOut.type));
                 }}
               >
-                Show {filteredOut.type} too
+                {message('Show') + ' '}
+                {filteredOut.type} too
               </button>
             </p>
           )}
@@ -700,7 +720,7 @@ export function FeatureList({ doc, reader = false }: Props) {
                   setChosen(NO_FILTER);
                 }}
               >
-                Show all
+                {message('Show all')}
               </button>
             </p>
           )}
@@ -810,7 +830,7 @@ export function FeatureList({ doc, reader = false }: Props) {
                           editorStore.requestRename(f.id);
                         }}
                       >
-                        Rename
+                        {message('Rename')}
                       </button>
                       <button
                         type="button"
@@ -819,7 +839,7 @@ export function FeatureList({ doc, reader = false }: Props) {
                           editorStore.editFeature(f.id);
                         }}
                       >
-                        Edit
+                        {message('Edit')}
                       </button>
                       <button
                         type="button"
@@ -828,7 +848,7 @@ export function FeatureList({ doc, reader = false }: Props) {
                           editorStore.apply({ type: 'removeFeature', id: f.id });
                         }}
                       >
-                        Remove
+                        {message('Remove')}
                       </button>
                       {(typeCounts.get(f.type) ?? 0) > 1 && (
                         <button
@@ -840,7 +860,10 @@ export function FeatureList({ doc, reader = false }: Props) {
                             if (op !== null) editorStore.apply(op);
                           }}
                         >
-                          <span>Remove all {(typeCounts.get(f.type) ?? 0).toLocaleString()}</span>{' '}
+                          <span>
+                            {message('Remove all') + ' '}
+                            {(typeCounts.get(f.type) ?? 0).toLocaleString()}
+                          </span>{' '}
                           <span className="feature-item__bulk-type">{f.type}</span>
                         </button>
                       )}

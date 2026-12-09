@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { type SeqDocument, formatSpan, readDifferences } from '@/core';
+import { message } from '@/i18n/messages';
 
 import {
   alignmentKind,
@@ -56,20 +57,29 @@ export function AlignPanel({ doc }: Props) {
       <p className="panel__note">
         {docIsRead && docRead !== null
           ? `${doc.name} is a read: it is aligned to the sequence in the box, as the reference, with its own qualities${docRead.trace === null ? '' : ' and trace'}.`
-          : `Reads, or a sequence, to align to ${doc.name}: paste one, or choose or drop files. Several files at once are aligned together.`}
+          : message(
+              'Reads, or a sequence, to align to {0}: paste one, or choose or drop files. Several files at once are aligned together.',
+              [doc.name],
+            )}
       </p>
       <AlignInput doc={doc} align={align} />
       {!docIsRead && (
         <p className="panel__note align__reference">
-          Reference: {doc.name}, {doc.length.toLocaleString()} {unit}
-          {doc.isCircular ? ', circular' : ''}
-          {selectionOnly ? `, the selection ${formatSpan(selection, doc.length)} only` : ''}.
+          {message('Reference:') + ' '}
+          {doc.name}, {doc.length.toLocaleString()} {unit}
+          {doc.isCircular ? message(', circular') : ''}
+          {selectionOnly
+            ? message(', the selection {0} only', [formatSpan(selection, doc.length)])
+            : ''}
+          .
         </p>
       )}
       <AlignAction align={align} primary />
       {(result !== null || showBatch || assembly !== null) && (
         <div className="align__summary" role="status">
-          {stale && <p className="panel__note align-stale-note">Input changed, align again.</p>}
+          {stale && (
+            <p className="panel__note align-stale-note">{message('Input changed, align again.')}</p>
+          )}
           {result !== null && (
             <>
               <p className="panel__note">
@@ -90,7 +100,9 @@ export function AlignPanel({ doc }: Props) {
             <p className="panel__note">{batchLine(batch, against)}.</p>
           )}
           {assemblyStale && (
-            <p className="panel__note align-stale-note">Input changed, assemble again.</p>
+            <p className="panel__note align-stale-note">
+              {message('Input changed, assemble again.')}
+            </p>
           )}
           {assembly !== null && <p className="panel__note">{assemblyLine(assembly.assembly)}.</p>}
           <button
@@ -105,7 +117,9 @@ export function AlignPanel({ doc }: Props) {
               open(assembly !== null && result === null && batch === null ? 'assemble' : 'results');
             }}
           >
-            {assembly !== null && result === null && batch === null ? 'Assembly ›' : 'Results ›'}
+            {assembly !== null && result === null && batch === null
+              ? message('Assembly ›')
+              : message('Results ›')}
           </button>
         </div>
       )}
@@ -120,7 +134,7 @@ export function AlignPanel({ doc }: Props) {
             open('align');
           }}
         >
-          Open Align workspace ›
+          {message('Open Align workspace ›')}
         </button>
         {records.length > 1 && records.length <= BATCH_LIMIT && (
           <button
@@ -131,7 +145,7 @@ export function AlignPanel({ doc }: Props) {
               open('assemble');
             }}
           >
-            Assemble reads ›
+            {message('Assemble reads ›')}
           </button>
         )}
         {records.length > 1 && (
@@ -143,7 +157,7 @@ export function AlignPanel({ doc }: Props) {
               open('multiple');
             }}
           >
-            Multiple alignment ›
+            {message('Multiple alignment ›')}
           </button>
         )}
       </div>

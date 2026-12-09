@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react';
 
 import {
+  PRIMER_LENGTH_LIMITS,
+  type Range,
   type SeqDocument,
   formatGc,
   formatLength,
   fractionAtLeast,
   gcContentOfRange,
   hasTool,
+  isValidRange,
+  meltingTemperature,
   oneBasedEnd,
   unitName,
 } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { copyText } from '../clipboard';
 import {
@@ -43,14 +48,32 @@ function selectionGc(
   return gc === null ? '' : `, GC ${formatGc(gc)}`;
 }
 
+/** Undefined hides the field; null marks a DNA interval this oligo model cannot estimate. */
+function selectionTm(doc: SeqDocument, selection: Range): number | null | undefined {
+  const length = selection.end - selection.start;
+  if (doc.isProtein || length <= 0 || !isValidRange(selection, doc.length, doc.topology))
+    return undefined;
+  // Limit the estimate and any sequence extraction to oligo-sized selections.
+  if (length < 2 || length > PRIMER_LENGTH_LIMITS.max) return null;
+  const bases = doc.subsequence(selection);
+  return /^[ACGT]+$/i.test(bases) ? meltingTemperature(bases) : null;
+}
+
 function describeSelection(doc: SeqDocument, selection: { start: number; end: number }): string {
   if (selection.start === selection.end) {
-    return `Cursor after ${unitName(doc.alphabet)} ${selection.start.toLocaleString()}`;
+    return message('Cursor after {0} {1}', [
+      localizeLabel(unitName(doc.alphabet)),
+      selection.start.toLocaleString(),
+    ]);
   }
   const length = selection.end - selection.start;
   const from = selection.start + 1;
   const to = oneBasedEnd(selection.end, doc.length);
-  return `${formatLength(length, doc.alphabet)} selected, ${from.toLocaleString()} to ${to.toLocaleString()}`;
+  return message('{0} selected, {1} to {2}', [
+    formatLength(length, doc.alphabet),
+    from.toLocaleString(),
+    to.toLocaleString(),
+  ]);
 }
 
 /**
@@ -69,18 +92,22 @@ function WarningReport({
   const report = warningReport(warningFacts(warnings, fileName), currentEnvironment());
   return (
     <p className="statusbar__report">
-      Content may have been left out.{' '}
-      {canMailReport() && <a href={mailtoUrl(REPORT_ADDRESS, report)}>Report this problem</a>}{' '}
+      {message('Content may have been left out.')}{' '}
+      {canMailReport() && (
+        <a href={mailtoUrl(REPORT_ADDRESS, report)}>{message('Report this problem')}</a>
+      )}{' '}
       <button
         type="button"
         className="button button--quiet"
-        data-tip="Copies a short report with no file name or file content, to paste into an email"
+        data-tip={message(
+          'Copies a short report with no file name or file content, to paste into an email',
+        )}
         onClick={() => {
           copyText(report.body);
           setCopied(true);
         }}
       >
-        {copied ? 'Copied' : 'Copy report'}
+        {copied ? message('Copied') : message('Copy report')}
       </button>
     </p>
   );
@@ -104,6 +131,10 @@ export function StatusBar({ doc }: Props) {
         : '',
     [doc, selection],
   );
+  const tm = useMemo(
+    () => (doc !== null && selection !== null ? selectionTm(doc, selection) : undefined),
+    [doc, selection],
+  );
 
   return (
     <footer className="statusbar">
@@ -111,7 +142,7 @@ export function StatusBar({ doc }: Props) {
         <ul className="statusbar__warnings">
           {warnings.map((w, i) => (
             <li key={i}>
-              {w.line === undefined ? '' : `Line ${w.line}: `}
+              {w.line === undefined ? '' : message('Line {0}: ', [w.line])}
               {w.message}
             </li>
           ))}
@@ -123,12 +154,32 @@ export function StatusBar({ doc }: Props) {
       <div className="statusbar__row">
         <span className="statusbar__selection">
           {front === 'bench'
-            ? 'Cloning Bench'
+            ? message('Cloning Bench')
             : doc === null
-              ? 'No sequence open'
+              ? message('No sequence open')
               : selection === null
-                ? 'Nothing selected'
+                ? message('Nothing selected')
                 : `${describeSelection(doc, selection)}${gcText}`}
+          {front !== 'bench' && tm !== undefined && (
+            <>
+              {', '}
+              <span
+                data-tip={
+                  tm === null
+                    ? message('Tm requires 2–{0} unambiguous DNA bases (A, C, G, T).', [
+                        PRIMER_LENGTH_LIMITS.max,
+                      ])
+                    : message(
+                        'Nearest-neighbour estimate at 50 mM monovalent salt and 500 nM oligo.',
+                      )
+                }
+              >
+                {tm === null
+                  ? message('Tm unavailable')
+                  : message('Estimated Tm: {0} °C', [tm.toFixed(1)])}
+              </span>
+            </>
+          )}
         </span>
         {error === null ? (
           <span />
@@ -155,8 +206,8 @@ export function StatusBar({ doc }: Props) {
             <button
               type="button"
               className="statusbar__dismiss"
-              aria-label="Dismiss"
-              data-tip="Dismiss"
+              aria-label={message('Dismiss')}
+              data-tip={message('Dismiss')}
               onClick={() => {
                 editorStore.dismissError();
               }}
@@ -190,7 +241,10 @@ export function StatusBar({ doc }: Props) {
                 setShowWarnings((v) => !v);
               }}
             >
-              {warnings.length === 1 ? '1 warning' : `${warnings.length} warnings`} while opening
+              {warnings.length === 1
+                ? message('1 warning')
+                : message('{0} warnings', [warnings.length])}
+              {' ' + message('while opening')}
             </button>
           )}
           {read !== null && (
@@ -198,14 +252,17 @@ export function StatusBar({ doc }: Props) {
               className="statusbar__read"
               data-tip={`This document is a sequencing read: its base qualities${read.trace === null ? '' : ' and trace'} are kept with it. Q20 is one error in a hundred bases or fewer, Q30 one in a thousand; the threshold is set in the Align tab.`}
             >
-              {`Read, ${String(Math.round(fractionAtLeast(read, readConfidentQuality) * 100))}% Q${String(readConfidentQuality)}+`}
+              {message('Read, {0}% Q{1}+', [
+                String(Math.round(fractionAtLeast(read, readConfidentQuality) * 100)),
+                String(readConfidentQuality),
+              ])}
             </span>
           )}
           {checksum === undefined && doc !== null && (
             <span
               className="statusbar__checksum statusbar__checksum--pending"
               aria-busy="true"
-              data-tip="The molecule's SEGUID v2 name is being worked out."
+              data-tip={message("The molecule's SEGUID v2 name is being worked out.")}
             >
               {`${doc.isProtein ? 'lsseguid' : doc.topology === 'circular' ? 'cdseguid' : 'ldseguid'}=…`}
             </span>
@@ -227,7 +284,7 @@ export function StatusBar({ doc }: Props) {
                 }, 2000);
               }}
             >
-              {copied ? 'Checksum copied' : `${checksum.kind}=${checksum.short}…`}
+              {copied ? message('Checksum copied') : `${checksum.kind}=${checksum.short}…`}
             </button>
           )}
           {fileName !== null && <span className="statusbar__file">{fileName}</span>}

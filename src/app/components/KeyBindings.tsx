@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { localizeLabel, message } from '@/i18n/messages';
+
 import {
   type KeyAction,
   KEY_ACTIONS,
@@ -35,12 +37,12 @@ export function KeyBindingsDialog() {
         }}
       >
         <h2 id="keys-title" className="dialog__title">
-          Keyboard shortcuts
+          {message('Keyboard shortcuts')}
         </h2>
         <KeyBindings />
         <div className="dialog__buttons">
           <button type="button" className="button button--primary" onClick={close}>
-            Done
+            {message('Done')}
           </button>
         </div>
       </div>
@@ -104,54 +106,64 @@ export function KeyBindings() {
   return (
     <div className="keybindings">
       <p className="panel__note">
-        Click <strong>Change</strong> and press the keys you want. A shortcut needs Alt or Ctrl: a
-        key on its own types a base in the sequence view. Escape leaves it as it was.
+        Click <strong>{message('Change')}</strong> and press the keys you want. A shortcut needs Alt
+        or Ctrl: a key on its own types a base in the sequence view. Escape leaves it as it was.
       </p>
       {groupsOf(KEY_ACTIONS).map((group) => (
         <section key={group}>
-          <h4 className="panel__heading">{group === 'Fixed' ? 'Fixed keys' : group}</h4>
-          <ul className="keybindings__list" aria-label={`${group} shortcuts`}>
+          <h4 className="panel__heading">
+            {group === 'Fixed' ? message('Fixed keys') : localizeLabel(group)}
+          </h4>
+          <ul
+            className="keybindings__list"
+            aria-label={message('{0} shortcuts', [localizeLabel(group)])}
+          >
             {KEY_ACTIONS.filter((a) => a.group === group).map((action) => {
               const binding = bound.get(action.id);
               const waiting = listening === action.id;
               return (
                 <li key={action.id} className="keybindings__row">
                   <span className="keybindings__label">
-                    {action.label}
+                    {localizeLabel(action.label)}
                     {action.note === undefined ? '' : ` — ${action.note}`}
                   </span>
                   <kbd className="keybindings__key">
                     {waiting
-                      ? 'Press a key…'
+                      ? message('Press a key…')
                       : binding === undefined
-                        ? 'unbound'
+                        ? message('unbound')
                         : formatBinding(binding)}
                   </kbd>
                   {action.fixed === true ? (
-                    <span className="keybindings__fixed">fixed</span>
+                    <span className="keybindings__fixed">{message('fixed')}</span>
                   ) : (
                     <span className="keybindings__buttons">
                       <button
                         type="button"
                         className="button button--quiet button--small"
-                        aria-label={`Change the key for ${action.label}`}
+                        aria-label={message('Change the key for {0}', [
+                          localizeLabel(action.label),
+                        ])}
                         onClick={() => {
                           setProblem(null);
                           setListening(waiting ? null : action.id);
                         }}
                       >
-                        {waiting ? 'Cancel' : 'Change'}
+                        {waiting ? message('Cancel') : message('Change')}
                       </button>
                       {keyBindings[action.id] !== undefined && (
                         <button
                           type="button"
                           className="button button--quiet button--small"
-                          aria-label={`Put ${action.label} back on ${formatBinding(action.defaultBinding)}`}
+                          aria-label={message('Put {0} back on {1}', [
+                            localizeLabel(action.label),
+                            formatBinding(action.defaultBinding),
+                          ])}
                           onClick={() => {
                             editorStore.setKeyBinding(action.id, null);
                           }}
                         >
-                          Default
+                          {message('Default')}
                         </button>
                       )}
                     </span>
@@ -174,7 +186,7 @@ export function KeyBindings() {
             setProblem(null);
           }}
         >
-          All back to their defaults
+          {message('All back to their defaults')}
         </button>
       </div>
     </div>

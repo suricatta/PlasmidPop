@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { type Range, type SeqDocument, formatLength, fragmentFromRange, rangeLength } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { copyFragment } from '../clipboard';
@@ -32,7 +33,7 @@ export function SelectionBar({ doc, selection, left, top, menuOpens }: Props) {
     <div
       className="selection-bar"
       role="toolbar"
-      aria-label="Selected bases"
+      aria-label={message('Selected bases')}
       style={{ left, top }}
       // A press on the bar is not a press on the bases under it.
       onPointerDown={(e) => {
@@ -44,25 +45,25 @@ export function SelectionBar({ doc, selection, left, top, menuOpens }: Props) {
       <button
         type="button"
         className="button button--small"
-        data-tip="Annotate the selected bases as a new feature"
+        data-tip={message('Annotate the selected bases as a new feature')}
         onClick={() => {
           analytics.track('selection-bar', 'add-feature');
           editorStore.addFeatureFromSelection();
         }}
       >
-        Add feature
+        {message('Add feature')}
       </button>
       <button
         type="button"
         className="button button--small"
-        data-tip="Copy the selected bases with their features (Ctrl+C)"
+        data-tip={message('Copy the selected bases with their features (Ctrl+C)')}
         onClick={() => {
           analytics.track('selection-bar', 'copy');
           copyFragment(fragmentFromRange(doc, selection));
           setCopied(selection);
         }}
       >
-        {isCopied ? 'Copied' : 'Copy'}
+        {isCopied ? message('Copied') : message('Copy')}
       </button>
       <span className="selection-bar__length">{formatLength(length, doc.alphabet)}</span>
     </div>

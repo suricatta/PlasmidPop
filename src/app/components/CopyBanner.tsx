@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 import { InlineRename } from './InlineRename';
@@ -35,7 +37,7 @@ export function CopyBanner() {
           Derived from{' '}
           {from.fileName === '' ? 'another document' : <strong>{from.fileName}</strong>}, whose
           molecule was <code>{from.checksum}</code>. Open that file with{' '}
-          <strong>Compare with…</strong> to see what has changed since.
+          <strong>{message('Compare with…')}</strong> to see what has changed since.
         </span>
       </div>
     );
@@ -48,7 +50,7 @@ export function CopyBanner() {
         {renaming ? (
           <InlineRename
             value={doc.name}
-            label="Document name"
+            label={message('Document name')}
             className="copy-banner__rename"
             onCommit={(name) => {
               editorStore.apply({ type: 'rename', name });
@@ -70,7 +72,7 @@ export function CopyBanner() {
             setRenaming(true);
           }}
         >
-          Rename
+          {message('Rename')}
         </button>
       )}
       <button

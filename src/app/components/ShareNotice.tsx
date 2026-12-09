@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { openGuide } from '../help/openGuide';
 import { longLinkWarning, shareNoticeText } from '../share';
 import { editorStore } from '../state/editorStore';
@@ -45,7 +47,7 @@ export function ShareNotice() {
           openGuide('02-files#sharing-a-link');
         }}
       >
-        About share links
+        {message('About share links')}
       </button>
       <button
         type="button"
@@ -54,7 +56,7 @@ export function ShareNotice() {
           editorStore.dismissShareNotice();
         }}
       >
-        Dismiss
+        {message('Dismiss')}
       </button>
     </div>
   );

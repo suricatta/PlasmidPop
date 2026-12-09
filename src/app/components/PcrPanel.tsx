@@ -21,6 +21,7 @@ import {
   recordPcr,
   secondaryReach,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import { type OverlaySpan } from '@/view/overlay';
 
 import { analytics } from '../analytics';
@@ -373,7 +374,7 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
       <div className="panel__controls">
         {documents.length > 1 && (
           <label className="panel__field panel__field--row">
-            <span>Template</span>
+            <span>{message('Template')}</span>
             <select
               className="panel__select"
               value={picked?.documentId ?? ''}
@@ -383,7 +384,10 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                 setHovered(null);
               }}
             >
-              <option value="">{doc.name} (this tab)</option>
+              <option value="">
+                {doc.name}
+                {' ' + message('(this tab)')}
+              </option>
               {documents
                 .filter((d) => d.documentId !== documentId)
                 .map((d) => (
@@ -395,12 +399,15 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
           </label>
         )}
         <label className="panel__field panel__field--stack">
-          <span>Forward primer{fName === FORWARD ? '' : ` \u00b7 ${fName}`}</span>
+          <span>
+            {message('Forward primer')}
+            {fName === FORWARD ? '' : ` \u00b7 ${fName}`}
+          </span>
           <input
             className="panel__search"
             type="text"
             spellCheck={false}
-            placeholder="5′ tail and all"
+            placeholder={message('5′ tail and all')}
             value={forward}
             onChange={(e) => {
               setForward(e.target.value);
@@ -424,17 +431,20 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                 pcrToCheck(documentId, forward);
               }}
             >
-              Check ›
+              {message('Check ›')}
             </button>
           </div>
         )}
         <label className="panel__field panel__field--stack">
-          <span>Reverse primer{rName === REVERSE ? '' : ` \u00b7 ${rName}`}</span>
+          <span>
+            {message('Reverse primer')}
+            {rName === REVERSE ? '' : ` \u00b7 ${rName}`}
+          </span>
           <input
             className="panel__search"
             type="text"
             spellCheck={false}
-            placeholder="written 5′ to 3′, as you would order it"
+            placeholder={message('written 5′ to 3′, as you would order it')}
             value={reverse}
             onChange={(e) => {
               setReverse(e.target.value);
@@ -458,7 +468,7 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                 pcrToCheck(documentId, reverse);
               }}
             >
-              Check ›
+              {message('Check ›')}
             </button>
           </div>
         )}
@@ -468,14 +478,14 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
           they come to now, so a Taq run is not hidden by the closed drawer. */}
       <details className="panel__details panel__options">
         <summary className="panel__details-summary">
-          <span className="panel__details-title">Options</span>
+          <span className="panel__details-title">{message('Options')}</span>
           <span className="panel__details-note">
             {POLYMERASES.find((p) => p.value === polymerase)?.label}
             {phosphorylated ? ', 5′-phosphorylated' : ''}
           </span>
         </summary>
         <label className="panel__field panel__field--row">
-          <span>Polymerase</span>
+          <span>{message('Polymerase')}</span>
           <select
             className="panel__select"
             value={polymerase}
@@ -506,11 +516,11 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
               setPhosphorylated(e.target.checked);
             }}
           />
-          5′-phosphorylated primers
+          {message('5′-phosphorylated primers')}
         </label>
       </details>
       {dimers.length > 0 && (
-        <ul className="panel__warnings" aria-label="Primer dimers">
+        <ul className="panel__warnings" aria-label={message('Primer dimers')}>
           {dimers.map((d) => (
             <li key={`${d.primer}-${d.partner}`}>
               The last {d.bases} bases of {called(d.primer)} pair with{' '}
@@ -523,7 +533,9 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
 
       {result === null ? (
         <p className="panel__note">
-          Paste the two oligos, written 5′ to 3′; only their 3′ ends have to match {template.name}.
+          {message('Paste the two oligos, written 5′ to 3′; only their 3′ ends have to match') +
+            ' '}
+          {template.name}.
         </p>
       ) : products.length === 0 ? (
         <p className="panel__error">{result.problem}</p>
@@ -531,7 +543,7 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
         <>
           <p className="panel__note" role="status">
             {products.length === 1
-              ? 'One product:'
+              ? message('One product:')
               : `${products.length} products, the cleanest and shortest first — a real tube gives them all:`}
           </p>
           {!drawn && (
@@ -540,7 +552,7 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
               drawn.
             </p>
           )}
-          <ol className="pair-list" aria-label="PCR products">
+          <ol className="pair-list" aria-label={message('PCR products')}>
             {products.map((p, i) => (
               <li
                 key={i}
@@ -556,16 +568,20 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                   <span className="pair__length">{p.length.toLocaleString()} bp</span>
                   <span className="pair__meta">
                     {describeSpan(p.templateRange, template.length)}
-                    {rangeWraps(p.templateRange, template.length) ? ', over the origin' : ''}
+                    {rangeWraps(p.templateRange, template.length)
+                      ? message(', over the origin')
+                      : ''}
                   </span>
                 </div>
                 <div className="pair__foot">
                   <span>
                     {p.mismatches === 0
-                      ? 'exact match'
+                      ? message('exact match')
                       : `${p.mismatches} primer mismatch${p.mismatches === 1 ? '' : 'es'} carried in`}
                     {p.forward.tail.length + p.reverse.tail.length > 0
-                      ? `, ${(p.forward.tail.length + p.reverse.tail.length).toLocaleString()} bp of tail`
+                      ? message(', {0} bp of tail', [
+                          (p.forward.tail.length + p.reverse.tail.length).toLocaleString(),
+                        ])
                       : ''}
                   </span>
                   <span className="pair__buttons">
@@ -574,12 +590,12 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                         type="button"
                         className="button button--quiet button--small"
                         aria-pressed={shown === i}
-                        data-tip="Draw this product and its primers on both views"
+                        data-tip={message('Draw this product and its primers on both views')}
                         onClick={() => {
                           show(i);
                         }}
                       >
-                        {shown === i ? 'Hide' : 'Show'}
+                        {shown === i ? message('Hide') : 'Show'}
                       </button>
                     )}
                     <button
@@ -591,17 +607,17 @@ export function PcrPanel({ doc }: { readonly doc: SeqDocument }) {
                         shelve(made(p), phosphorylated);
                       }}
                     >
-                      Shelve
+                      {message('Shelve')}
                     </button>
                     <button
                       type="button"
                       className="button button--quiet button--small"
-                      data-tip="Open the product as a document of its own"
+                      data-tip={message('Open the product as a document of its own')}
                       onClick={() => {
                         open(p);
                       }}
                     >
-                      Open
+                      {message('Open')}
                     </button>
                   </span>
                 </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { type SeqDocument, hasTool } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { type PhonePane, type SidebarTab, editorStore, hasSidebarTab } from '../state/editorStore';
@@ -99,7 +100,12 @@ export function PhoneShell({ doc }: Props) {
         {pane === 'sequence' && <LinearSequenceView doc={doc} reader />}
         {pane === 'details' && (
           <div className="phone__details">
-            <div ref={stripRef} className="phone__subtabs" role="tablist" aria-label="Details">
+            <div
+              ref={stripRef}
+              className="phone__subtabs"
+              role="tablist"
+              aria-label={message('Details')}
+            >
               {detailTabs.map(([tab, label]) => {
                 const active = detailTab === tab;
                 return (
@@ -115,7 +121,7 @@ export function PhoneShell({ doc }: Props) {
                       editorStore.setSidebarOpen(true);
                     }}
                   >
-                    {label}
+                    {localizeLabel(label)}
                   </button>
                 );
               })}
@@ -126,7 +132,7 @@ export function PhoneShell({ doc }: Props) {
           </div>
         )}
       </div>
-      <nav className="phone__bar" role="tablist" aria-label="Panes">
+      <nav className="phone__bar" role="tablist" aria-label={message('Panes')}>
         {panes.map(([p, label]) => (
           <button
             key={p}
@@ -138,7 +144,7 @@ export function PhoneShell({ doc }: Props) {
               show(p);
             }}
           >
-            {label}
+            {localizeLabel(label)}
           </button>
         ))}
       </nav>
@@ -176,8 +182,9 @@ function PhoneNotice() {
   return (
     <div className="copy-banner copy-banner--quiet phone__notice" role="status">
       <span className="copy-banner__text">
-        On a small screen PlasmidPop is a reader: the map, the sequence and the lists are here, and
-        editing works best on a larger one.
+        {message(
+          'On a small screen PlasmidPop is a reader: the map, the sequence and the lists are here, and editing works best on a larger one.',
+        )}
       </span>
       <button
         type="button"
@@ -187,7 +194,7 @@ function PhoneNotice() {
           setSeen(true);
         }}
       >
-        Got it
+        {message('Got it')}
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import { SeqDocument, createFeature } from '@/core';
@@ -110,5 +110,16 @@ describe('CircularMapView labels on a touch screen (#42)', () => {
     fireEvent.pointerUp(canvas, mouse);
     expect(editorStore.getState().selectedFeatureId).toBe('f1');
     expect(last()?.hoveredFeatureId).toBeNull();
+  });
+
+  it('offers Edit Feature on a map label, but not on a cut-site label', async () => {
+    const canvas = await setup();
+    const rightClick = (clientY: number): boolean =>
+      fireEvent.contextMenu(canvas, { clientX: 30, clientY, button: 2 });
+    expect(rightClick(46)).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(rightClick(16)).toBe(false);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit Feature' }));
+    expect(editorStore.getState().editingFeatureId).toBe('f1');
   });
 });

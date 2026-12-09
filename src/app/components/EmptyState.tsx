@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   type DocumentSummary,
@@ -7,6 +7,8 @@ import {
   expiringScratch,
   groupByParent,
 } from '@/storage';
+import { message } from '@/i18n/messages';
+import { isTauriDesktop } from '@/desktop/bridge';
 
 import { analytics } from '../analytics';
 import { EXAMPLES } from '../examples';
@@ -31,7 +33,8 @@ function isTextField(target: EventTarget | null): boolean {
   );
 }
 
-export function EmptyState() {
+export function EmptyState({ dialogOnly = false }: { readonly dialogOnly?: boolean } = {}) {
+  const desktop = isTauriDesktop();
   const example = EXAMPLES[0];
   // A touch screen has nothing to drag a file from, so the lead names no drop.
   const touch = useMediaQuery('(pointer: coarse)');
@@ -40,7 +43,12 @@ export function EmptyState() {
   const [listedAt, setListedAt] = useState(() => Date.now());
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [browsing, setBrowsing] = useState(false);
-  const { documents, removalNotices } = useEditorState();
+  const { documents, removalNotices, fileLibraryDialog } = useEditorState();
+  const fromSidebar = desktop && fileLibraryDialog;
+  const closeBrowser = useCallback(() => {
+    setBrowsing(false);
+    if (fromSidebar) editorStore.showFileLibrary(false);
+  }, [fromSidebar]);
   const openIds = new Set(documents.map((d) => d.documentId));
 
   // A listing that resolves after unmount is dropped: setting state then
@@ -84,6 +92,7 @@ export function EmptyState() {
 
   // Ctrl+V with nothing open: a record or bare bases pasted anywhere becomes a document.
   useEffect(() => {
+    if (dialogOnly) return;
     const onPaste = (e: ClipboardEvent): void => {
       if (isTextField(e.target)) return;
       const text = e.clipboardData?.getData('text/plain') ?? '';
@@ -95,7 +104,7 @@ export function EmptyState() {
     return () => {
       document.removeEventListener('paste', onPaste);
     };
-  }, []);
+  }, [dialogOnly]);
 
   const report = (p: Promise<unknown>): void => {
     p.then(refresh).catch((e: unknown) => {
@@ -109,6 +118,7 @@ export function EmptyState() {
   const expiring = expiringScratch(unkept, listedAt, openIds);
 
   const open = (id: string): void => {
+    if (fromSidebar) closeBrowser();
     persistence.openStored(id).catch((e: unknown) => {
       editorStore.fail(e instanceof Error ? e.message : String(e));
     });
@@ -187,6 +197,7 @@ export function EmptyState() {
         });
     },
     onOpenMany: (docs) => {
+      if (fromSidebar) closeBrowser();
       persistence
         .openStoredMany(docs.map((d) => d.id))
         .then(refresh)
@@ -215,40 +226,56 @@ export function EmptyState() {
   // Everything under Recent files is kept, so there is nothing to Keep.
   const { onKeep: _onKeep, ...recentActions } = actions;
 
+  const browser = (browsing || fromSidebar) && (
+    <BrowseFilesDialog
+      documents={recent ?? []}
+      loading={recent === null}
+      actions={actions}
+      tagActions={tagActions}
+      selectionActions={selectionActions}
+      onClose={closeBrowser}
+    />
+  );
+  if (dialogOnly) return browser || null;
+
   const ways = (
     <>
       <div className="empty__ways">
-        {example !== undefined && (
-          <button
-            type="button"
-            className="button button--primary empty__way"
-            aria-label={`Open example: ${example.label}`}
-            data-tip={example.label}
-            onClick={() => {
-              openExample(example);
-            }}
-          >
-            Open example
-          </button>
+        {!desktop && (
+          <>
+            {example !== undefined && (
+              <button
+                type="button"
+                className="button button--primary empty__way"
+                aria-label={message('Open example: {0}', [example.label])}
+                data-tip={example.label}
+                onClick={() => {
+                  openExample(example);
+                }}
+              >
+                {message('Open example')}
+              </button>
+            )}
+            <button
+              type="button"
+              className="button empty__way"
+              onClick={() => {
+                editorStore.requestNewDocument();
+              }}
+            >
+              {message('New sequence')}
+            </button>
+            <button
+              type="button"
+              className="button empty__way"
+              onClick={() => {
+                editorStore.requestNcbi();
+              }}
+            >
+              {message('From NCBI')}
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className="button empty__way"
-          onClick={() => {
-            editorStore.requestNewDocument();
-          }}
-        >
-          New sequence
-        </button>
-        <button
-          type="button"
-          className="button empty__way"
-          onClick={() => {
-            editorStore.requestNcbi();
-          }}
-        >
-          From NCBI
-        </button>
         <button
           type="button"
           className="button empty__way"
@@ -256,11 +283,11 @@ export function EmptyState() {
             editorStore.requestMsa();
           }}
         >
-          Align several
+          {message('Align several')}
         </button>
       </div>
       <p className="empty__hint empty__paste">
-        Or paste a sequence, GenBank or FASTA record here (Ctrl+V).
+        {message('Or paste a sequence, GenBank or FASTA record here (Ctrl+V).')}
       </p>
     </>
   );
@@ -268,28 +295,26 @@ export function EmptyState() {
   const privacy = (
     <>
       <details className="empty__privacy">
-        <summary>Your data stays in your browser</summary>
+        <summary>{message('Your data stays in your browser')}</summary>
         <p className="empty__hint">
-          Everything stays in your browser: documents are kept here as you work and never uploaded,
-          and no file on your disk is written to. Opening from NCBI sends NCBI the accession numbers
-          you type, and nothing else. Download the ones you want as files. Your browser may ask
-          whether PlasmidPop can keep its data; saying yes protects your documents when disk space
-          runs low.
+          {message(
+            'Everything stays in your browser: documents are kept here as you work and never uploaded, and no file on your disk is written to. Opening from NCBI sends NCBI the accession numbers you type, and nothing else. Download the ones you want as files. Your browser may ask whether PlasmidPop can keep its data; saying yes protects your documents when disk space runs low.',
+          )}
         </p>
       </details>
       <p className="empty__hint empty__licence">
-        Free and open source under the{' '}
+        {message('Free and open source under the')}{' '}
         <a
           className="link"
           href={`${REPOSITORY_URL}/blob/main/LICENSE`}
           target="_blank"
           rel="noreferrer noopener"
         >
-          MIT licence
+          {message('MIT licence')}
         </a>
-        ; the{' '}
+        {message('; the')}{' '}
         <a className="link" href={REPOSITORY_URL} target="_blank" rel="noreferrer noopener">
-          source is on GitHub
+          {message('source is on GitHub')}
         </a>
         .
       </p>
@@ -300,13 +325,19 @@ export function EmptyState() {
     <div className="empty">
       <div className="empty__card">
         <p className="empty__lead">
-          {touch
-            ? 'Open a GenBank, FASTA or SnapGene file.'
-            : 'Drop a GenBank, FASTA or SnapGene file anywhere on this page to open it.'}
+          {desktop
+            ? message(
+                'Use New / Import in the sidebar to add a sequence, or drop a sequence file here.',
+              )
+            : touch
+              ? message('Open a GenBank, FASTA or SnapGene file.')
+              : message('Drop a GenBank, FASTA or SnapGene file anywhere on this page to open it.')}
         </p>
         {ways}
         <div className="empty__start">
-          <p className="empty__start-text">New here? Learn by doing, or read how it all works.</p>
+          <p className="empty__start-text">
+            {message('New here? Learn by doing, or read how it all works.')}
+          </p>
           <div className="empty__start-buttons">
             {/* The standalone tutorials (#312): a page of the site, not of the app. */}
             <a
@@ -318,7 +349,7 @@ export function EmptyState() {
                 analytics.trackOnce('help', 'tutorials');
               }}
             >
-              Tutorials
+              {message('Tutorials')}
             </a>
             <button
               type="button"
@@ -327,7 +358,7 @@ export function EmptyState() {
                 openGuide('01-getting-started');
               }}
             >
-              User guide
+              {message('User guide')}
             </button>
           </div>
         </div>
@@ -336,9 +367,9 @@ export function EmptyState() {
       {expiring !== null && (
         <p className="recent__notice" role="status">
           {expiring.ids.length === 1
-            ? '1 unkept document'
-            : `${expiring.ids.length.toString()} unkept documents`}{' '}
-          will be removed from this browser as early as{' '}
+            ? message('1 unkept document')
+            : message('{0} unkept documents', [expiring.ids.length.toString()])}{' '}
+          {message('will be removed from this browser as early as')}{' '}
           {new Date(expiring.firstAt).toLocaleDateString()}.{' '}
           <button
             type="button"
@@ -347,13 +378,14 @@ export function EmptyState() {
               report(persistence.keepStored(expiring.ids));
             }}
           >
-            Keep {expiring.ids.length === 1 ? 'it' : 'them'}
+            {message('Keep') + ' '}
+            {expiring.ids.length === 1 ? 'it' : 'them'}
           </button>
         </p>
       )}
       {shown.length > 0 && (
-        <section className="recent" aria-label="Recent files">
-          <h2 className="recent__title">Recent files</h2>
+        <section className="recent" aria-label={message('Recent files')}>
+          <h2 className="recent__title">{message('Recent files')}</h2>
           <StoredList
             entries={shown.map((row) => ({ type: 'row' as const, row }))}
             actions={recentActions}
@@ -361,12 +393,20 @@ export function EmptyState() {
         </section>
       )}
       {unkept.length > 0 && (
-        <details className="recent recent--unkept" aria-label="Unkept documents">
-          <summary className="recent__title">Unkept ({unkept.length})</summary>
+        <details className="recent recent--unkept" aria-label={message('Unkept documents')}>
+          <summary className="recent__title">
+            {message('Unkept (')}
+            {unkept.length})
+          </summary>
           <p className="recent__note">
-            Made along the way by cloning, PCR and the like, or fetched for primer design. They are
-            removed {SCRATCH_LIFETIME_DAYS} days after you last touched them unless you keep them;
-            editing, renaming or downloading one keeps it too.{' '}
+            {message(
+              'Made along the way by cloning, PCR and the like, or fetched for primer design. They are removed',
+            ) + ' '}
+            {SCRATCH_LIFETIME_DAYS}
+            {' ' +
+              message(
+                'days after you last touched them unless you keep them; editing, renaming or downloading one keeps it too.',
+              )}{' '}
             <button
               type="button"
               className="link"
@@ -374,7 +414,7 @@ export function EmptyState() {
                 report(persistence.keepStored(unkept.map((d) => d.id)));
               }}
             >
-              Keep all
+              {message('Keep all')}
             </button>
           </p>
           <StoredList entries={groupByParent(unkept)} actions={actions} />
@@ -389,21 +429,11 @@ export function EmptyState() {
               setBrowsing(true);
             }}
           >
-            Browse all files…
+            {message('Browse all files…')}
           </button>
         </p>
       )}
-      {browsing && (
-        <BrowseFilesDialog
-          documents={recent ?? []}
-          actions={actions}
-          tagActions={tagActions}
-          selectionActions={selectionActions}
-          onClose={() => {
-            setBrowsing(false);
-          }}
-        />
-      )}
+      {browser}
       <StoragePanel documents={recent ?? []} onChanged={refresh} />
     </div>
   );

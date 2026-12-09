@@ -9,6 +9,7 @@ import {
   hasTool,
   isEmptyRange,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import {
   pageOf,
   type LinearExportOptions,
@@ -609,7 +610,7 @@ export function ExportFigureDialog({
         }}
       >
         <h2 id="export-figure-title" className="dialog__title">
-          Export figure
+          {message('Export figure')}
         </h2>
         <div className="dialog__body export-figure__body">
           <figure className="export-figure__preview">
@@ -617,17 +618,21 @@ export function ExportFigureDialog({
               {previewUrl !== null && (
                 <img
                   src={previewUrl}
-                  alt={sequence ? 'Preview of the first rows' : 'Preview of the exported map'}
+                  alt={
+                    sequence
+                      ? message('Preview of the first rows')
+                      : message('Preview of the exported map')
+                  }
                 />
               )}
             </div>
             <figcaption className="export-figure__caption">{caption}</figcaption>
           </figure>
           <div className="export-figure__options">
-            <h3 className="export-figure__heading">What</h3>
-            <Row label="View">
+            <h3 className="export-figure__heading">{message('What')}</h3>
+            <Row label={message('View')}>
               <SegmentedChoices
-                label="View"
+                label={message('View')}
                 choices={VIEWS.map((v) =>
                   v.value === 'map' && !hasMap
                     ? { ...v, disabled: true, disabledTitle: 'A protein has no map' }
@@ -639,16 +644,16 @@ export function ExportFigureDialog({
             </Row>
             {sequence ? (
               <>
-                <Row label="Bases">
+                <Row label={message('Bases')}>
                   <SegmentedChoices
-                    label="Bases to export"
+                    label={message('Bases to export')}
                     choices={kinds}
                     value={kind}
                     onChange={setKind}
                   />
                 </Row>
                 <Row
-                  label="Range"
+                  label={message('Range')}
                   disabled={kind !== 'custom'}
                   hint={
                     doc.isCircular
@@ -659,7 +664,7 @@ export function ExportFigureDialog({
                   <input
                     className="panel__number"
                     inputMode="numeric"
-                    aria-label="From base"
+                    aria-label={message('From base')}
                     disabled={kind !== 'custom'}
                     value={from}
                     onChange={(e) => {
@@ -670,7 +675,7 @@ export function ExportFigureDialog({
                   <input
                     className="panel__number"
                     inputMode="numeric"
-                    aria-label="To base"
+                    aria-label={message('To base')}
                     disabled={kind !== 'custom'}
                     value={to}
                     onChange={(e) => {
@@ -682,16 +687,20 @@ export function ExportFigureDialog({
             ) : (
               <>
                 <Row
-                  label="Show"
+                  label={message('Show')}
                   hint="These options are for the figure only; the map on screen is unchanged."
                 >
                   {toggle('Restriction enzymes', enzymes, setEnzymes)}
                   {toggle('GC ring', gcOn, setGcOn, !gcAvailable)}
                   {toggle('Name and length in the middle', centre, setCentre)}
                 </Row>
-                <Row label="Features" disabled={types.length === 0} columns={types.length > 0}>
+                <Row
+                  label={message('Features')}
+                  disabled={types.length === 0}
+                  columns={types.length > 0}
+                >
                   {types.length === 0 ? (
-                    <span className="export-figure__none">None in this document</span>
+                    <span className="export-figure__none">{message('None in this document')}</span>
                   ) : (
                     types.map((t) => (
                       <span key={t}>
@@ -709,16 +718,16 @@ export function ExportFigureDialog({
                 </Row>
               </>
             )}
-            <h3 className="export-figure__heading">How big</h3>
+            <h3 className="export-figure__heading">{message('How big')}</h3>
             {sequence ? (
               <Row
-                label="Bases per row"
+                label={message('Bases per row')}
                 hint="Whole rows, numbered as in the document: the first and last may hold a few bases either side of the range."
               >
                 <input
                   className="panel__number"
                   inputMode="numeric"
-                  aria-label="Bases per row"
+                  aria-label={message('Bases per row')}
                   value={perRow}
                   onChange={(e) => {
                     setPerRow(e.target.value);
@@ -729,26 +738,26 @@ export function ExportFigureDialog({
                 </span>
               </Row>
             ) : (
-              <Row label="Text size">
+              <Row label={message('Text size')}>
                 <SegmentedChoices
-                  label="Text size"
+                  label={message('Text size')}
                   choices={FIGURE_FONT_SCALES}
                   value={fontScale}
                   onChange={setFontScale}
                 />
               </Row>
             )}
-            <Row label="File type">
+            <Row label={message('File type')}>
               <SegmentedChoices
-                label="File type"
+                label={message('File type')}
                 choices={FIGURE_FILE_TYPES}
                 value={fileType}
                 onChange={setFileType}
               />
             </Row>
-            <Row label="Scale" disabled={!raster}>
+            <Row label={message('Scale')} disabled={!raster}>
               <SegmentedChoices
-                label="Scale"
+                label={message('Scale')}
                 choices={SCALES}
                 value={scale}
                 disabled={!raster}
@@ -762,7 +771,7 @@ export function ExportFigureDialog({
             </Row>
             <Row label="PDF" disabled={!pdf}>
               <SegmentedChoices
-                label="PDF drawing"
+                label={message('PDF drawing')}
                 choices={PDF_MODES}
                 value={pdfMode}
                 disabled={!pdf}
@@ -770,21 +779,21 @@ export function ExportFigureDialog({
                 onChange={setPdfMode}
               />
             </Row>
-            <Row label="Background">
+            <Row label={message('Background')}>
               <SegmentedChoices
-                label="Background"
+                label={message('Background')}
                 choices={BACKGROUNDS}
                 value={transparent}
                 onChange={setTransparent}
               />
             </Row>
-            <h3 className="export-figure__heading">Pages</h3>
-            <Row label="Split" disabled={!sequence} hint={pagesHint}>
+            <h3 className="export-figure__heading">{message('Pages')}</h3>
+            <Row label={message('Split')} disabled={!sequence} hint={pagesHint}>
               {toggle('Split into pages', sequence && pages, setPages, !sequence)}
             </Row>
-            <Row label="Paper size" disabled={!pagesOn}>
+            <Row label={message('Paper size')} disabled={!pagesOn}>
               <SegmentedChoices
-                label="Paper size"
+                label={message('Paper size')}
                 choices={PAPER_SIZES}
                 value={paper}
                 disabled={!pagesOn}
@@ -812,16 +821,16 @@ export function ExportFigureDialog({
             type="button"
             className="button"
             onClick={busy ? cancel : onClose}
-            data-tip={busy ? 'Stop the export; the dialog stays open' : undefined}
+            data-tip={busy ? message('Stop the export; the dialog stays open') : undefined}
           >
-            Cancel
+            {message('Cancel')}
           </button>
           <button
             type="submit"
             className="button button--primary"
             disabled={problem !== null || busy}
           >
-            Export
+            {message('Export')}
           </button>
         </div>
       </form>

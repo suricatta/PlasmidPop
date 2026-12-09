@@ -11,6 +11,7 @@ import {
   documentFromFragment,
   fragmentWithLineage,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { changeBatchInputs } from '../batchSession';
 import { openEnzymeWorkspace } from '../enzymeWorkspace';
@@ -113,14 +114,15 @@ function FragmentRow({
         <button
           type="button"
           className="fragment__length"
-          data-tip={`${detail}. Click to select this fragment in the views`}
+          data-tip={message('{0}. Click to select this fragment in the views', [detail])}
           onClick={onSelect}
         >
           {fragment.sequence.length.toLocaleString()} bp
         </button>
         {uncut > 0 && (
           <span className="fragment__uncut">
-            {uncut} {uncut === 1 ? 'site' : 'sites'} uncut
+            {uncut} {uncut === 1 ? 'site' : 'sites'}
+            {' ' + message('uncut')}
           </span>
         )}
         <button
@@ -136,20 +138,22 @@ function FragmentRow({
             setAdded(true);
           }}
         >
-          {added ? 'Added ✓' : onShelf > 0 ? 'Add again' : 'Add'}
+          {added ? 'Added ✓' : onShelf > 0 ? message('Add again') : 'Add'}
         </button>
         <span className="visually-hidden" aria-live="polite">
           {added
-            ? `${fragment.sequence.length.toLocaleString()} bp fragment added to the shelf`
+            ? message('{0} bp fragment added to the shelf', [
+                fragment.sequence.length.toLocaleString(),
+              ])
             : ''}
         </span>
         <button
           type="button"
           className="button button--quiet button--small"
-          data-tip="Open this fragment as a document of its own, sticky ends and all"
+          data-tip={message('Open this fragment as a document of its own, sticky ends and all')}
           onClick={onOpen}
         >
-          Open
+          {message('Open')}
         </button>
       </div>
       <div className="fragment__ends">
@@ -158,7 +162,8 @@ function FragmentRow({
         <EndTag end={fragment.right} side="right" />
         {onShelf > 0 && (
           <span className="fragment__shelved" data-tip="Copies of this fragment on the shelf">
-            On shelf{onShelf > 1 ? ` ×${String(onShelf)}` : ''}
+            {message('On shelf')}
+            {onShelf > 1 ? ` ×${String(onShelf)}` : ''}
           </span>
         )}
       </div>
@@ -180,7 +185,7 @@ export function CloningPanel({ doc }: Props) {
             share the views' one preview channel, so the tab asks which one
             rather than stacking them. The reactions that join what they make
             are on the Bench (item 49). */}
-        <div className="segmented" role="group" aria-label="Reaction">
+        <div className="segmented" role="group" aria-label={message('Reaction')}>
           {SIDEBAR_REACTIONS.map((r) => (
             <button
               key={r.value}
@@ -202,7 +207,7 @@ export function CloningPanel({ doc }: Props) {
 
       {sidebarReaction === 'digest' && (
         <>
-          <h3 className="panel__heading">Digest with ticked enzymes</h3>
+          <h3 className="panel__heading">{message('Digest with ticked enzymes')}</h3>
           {/* One status line whichever state the digest is in: scanning, every
               site blocked, nothing ticked, or the pieces. */}
           {!ready ? (
@@ -221,13 +226,13 @@ export function CloningPanel({ doc }: Props) {
                   editorStore.setSidebarTab('enzymes');
                 }}
               >
-                Grown in
+                {message('Grown in')}
               </button>{' '}
               in the Enzymes tab.
             </p>
           ) : enzymesUsed.length === 0 ? (
             <p className="panel__note" role="status">
-              No enzyme is ticked.{' '}
+              {message('No enzyme is ticked.')}{' '}
               <button
                 type="button"
                 className="link"
@@ -237,7 +242,8 @@ export function CloningPanel({ doc }: Props) {
               >
                 Tick enzymes
               </button>{' '}
-              in the Enzymes tab to cut {doc.name} with them.
+              {message('in the Enzymes tab to cut') + ' '}
+              {doc.name} with them.
               {doc.isCircular
                 ? ''
                 : ' Uncut, the whole molecule is one fragment, with the ends it has.'}
@@ -245,7 +251,10 @@ export function CloningPanel({ doc }: Props) {
           ) : (
             <p className="panel__note" role="status">
               {namedEnzymes(enzymesUsed)}:{' '}
-              {total === 1 ? '1 fragment' : `${total.toLocaleString()} fragments`}, largest first
+              {total === 1
+                ? message('1 fragment')
+                : message('{0} fragments', [total.toLocaleString()])}
+              {message(', largest first')}
               {total > listed.length
                 ? ` (the ${listed.length.toLocaleString()} that miss the fewest sites shown)`
                 : ''}
@@ -262,7 +271,9 @@ export function CloningPanel({ doc }: Props) {
           )}
           {!showCutSites && enzymesUsed.length > 0 && (
             <p className="panel__note">
-              Cut sites are hidden in the views; this digest follows the ticks, not that toggle.
+              {message(
+                'Cut sites are hidden in the views; this digest follows the ticks, not that toggle.',
+              )}
             </p>
           )}
           {listed.length > 0 && (
@@ -305,7 +316,7 @@ export function CloningPanel({ doc }: Props) {
                   openEnzymeWorkspace(documentId, 'digest');
                 }}
               >
-                All fragments and partial digest ›
+                {message('All fragments and partial digest ›')}
               </button>
             </div>
           )}
@@ -316,7 +327,7 @@ export function CloningPanel({ doc }: Props) {
         <div className="panel__section">
           <h3 className="panel__heading">
             PCR
-            <span className="panel__heading-note">two primers, one template</span>
+            <span className="panel__heading-note">{message('two primers, one template')}</span>
           </h3>
           <PcrPanel doc={doc} />
         </div>
@@ -325,8 +336,8 @@ export function CloningPanel({ doc }: Props) {
       {sidebarReaction === 'mutagenesis' && (
         <div className="panel__section">
           <h3 className="panel__heading">
-            Site-directed mutagenesis
-            <span className="panel__heading-note">primers that carry a change</span>
+            {message('Site-directed mutagenesis')}
+            <span className="panel__heading-note">{message('primers that carry a change')}</span>
           </h3>
           <MutagenesisPanel doc={doc} />
         </div>
@@ -353,7 +364,7 @@ export function CloningPanel({ doc }: Props) {
               openPrimerWorkspace(documentId, 'design', 'cloning');
             }}
           >
-            Clone an insert into this plasmid ›
+            {message('Clone an insert into this plasmid ›')}
           </button>
         )}
         {hasSidebarTab(doc, 'primers') && (
@@ -371,7 +382,7 @@ export function CloningPanel({ doc }: Props) {
               openPrimerWorkspace(documentId, 'batch');
             }}
           >
-            Design many inserts ›
+            {message('Design many inserts ›')}
           </button>
         )}
       </div>

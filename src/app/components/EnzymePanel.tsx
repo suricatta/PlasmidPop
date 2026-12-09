@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { type SeqDocument, describeHost } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { type EnzymePage, openEnzymeWorkspace, takeEnzymeFocusRequest } from '../enzymeWorkspace';
 import { useEditorState } from '../state/useEditorStore';
@@ -81,12 +82,12 @@ export function EnzymePanel({ doc }: Props) {
       <div className="panel__controls">
         <div className="panel__form">
           <label>
-            <span>Filter</span>
+            <span>{message('Filter')}</span>
             <input
               className="panel__search"
               type="search"
-              placeholder="Enzyme or site"
-              aria-label="Filter enzymes"
+              placeholder={message('Enzyme or site')}
+              aria-label={message('Filter enzymes')}
               value={filter}
               onChange={(e) => {
                 setFilter(e.target.value);
@@ -97,8 +98,14 @@ export function EnzymePanel({ doc }: Props) {
       </div>
       <p className="panel__note" role="status">
         {ready
-          ? `${groups.length.toLocaleString()} enzymes: ${counts.once.toLocaleString()} cut once, ${counts.several.toLocaleString()} more than once, ${counts.none.toLocaleString()} not at all. ${shownEnzymes.size.toLocaleString()} ticked.`
-          : 'Scanning for restriction sites…'}
+          ? message('{0} enzymes: {1} cut once, {2} more than once, {3} not at all. {4} ticked.', [
+              groups.length.toLocaleString(),
+              counts.once.toLocaleString(),
+              counts.several.toLocaleString(),
+              counts.none.toLocaleString(),
+              shownEnzymes.size.toLocaleString(),
+            ])
+          : message('Scanning for restriction sites…')}
         {ready &&
           blocked > 0 &&
           ` ${blocked.toLocaleString()} ticked ${blocked === 1 ? 'site' : 'sites'} blocked by Dam/Dcm (grown in ${describeHost(doc.methylation)}).`}
@@ -112,14 +119,14 @@ export function EnzymePanel({ doc }: Props) {
         </ul>
       )}
       {ready && needle !== '' && shown.length === 0 && (
-        <p className="panel__note">No enzyme matches that.</p>
+        <p className="panel__note">{message('No enzyme matches that.')}</p>
       )}
       {ready && shown.length > capped.length && (
         <p className="panel__note">
           <button
             type="button"
             className="link"
-            data-tip="The whole list, on a page of its own: the Enzyme workspace"
+            data-tip={message('The whole list, on a page of its own: the Enzyme workspace')}
             onClick={() => {
               open('enzymes');
             }}
@@ -137,7 +144,7 @@ export function EnzymePanel({ doc }: Props) {
               editorStore.setShownEnzymes([]);
             }}
           >
-            Hide all
+            {message('Hide all')}
           </button>
         </div>
       )}
@@ -153,12 +160,14 @@ export function EnzymePanel({ doc }: Props) {
           <button
             type="button"
             className="link"
-            data-tip="The fragments and the gel, on the Digest page of the Enzyme workspace"
+            data-tip={message(
+              'The fragments and the gel, on the Digest page of the Enzyme workspace',
+            )}
             onClick={() => {
               open('digest');
             }}
           >
-            Digest ›
+            {message('Digest ›')}
           </button>
         </p>
       )}
@@ -173,7 +182,7 @@ export function EnzymePanel({ doc }: Props) {
             open();
           }}
         >
-          Open Enzyme workspace ›
+          {message('Open Enzyme workspace ›')}
         </button>
         {pairable.length >= 2 && (
           <button
@@ -184,7 +193,7 @@ export function EnzymePanel({ doc }: Props) {
               open('pairs');
             }}
           >
-            Double digests ›
+            {message('Double digests ›')}
           </button>
         )}
       </div>

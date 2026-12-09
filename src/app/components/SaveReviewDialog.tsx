@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { isUnchanged } from '@/core';
+import { message } from '@/i18n/messages';
 import { supportsFileSystemAccess } from '@/storage';
 
 import { editDiffBetween } from '../state/editDiff';
@@ -85,8 +86,8 @@ export function SaveReviewDialog() {
         aria-describedby="save-review-body"
       >
         <h2 id="save-review-title" className="dialog__title">
-          Download “{current.name}”
-          {snapGene === undefined ? '' : ` as SnapGene .${snapGene.extension}`}
+          {message('Download “')}
+          {current.name}”{snapGene === undefined ? '' : ` as SnapGene .${snapGene.extension}`}
         </h2>
         <p id="save-review-body" className="dialog__body">
           {copy ? (
@@ -99,12 +100,15 @@ export function SaveReviewDialog() {
             ? 'SnapGene’s format has no place for everything in this document. The file will leave out or change what is listed below. '
             : null}
           {picker
-            ? 'You choose where the copy goes next.'
-            : 'The copy goes to your downloads folder, under a name the browser decides.'}
+            ? message('You choose where the copy goes next.')
+            : message('The copy goes to your downloads folder, under a name the browser decides.')}
         </p>
 
         {snapGene !== undefined && snapGene.losses.length > 0 && (
-          <ul className="save-review__losses" aria-label="What the SnapGene file leaves out">
+          <ul
+            className="save-review__losses"
+            aria-label={message('What the SnapGene file leaves out')}
+          >
             {snapGene.losses.map((loss) => (
               <li key={loss}>{loss}</li>
             ))}
@@ -133,7 +137,7 @@ export function SaveReviewDialog() {
               report(persistence.confirmSaveReview());
             }}
           >
-            Download
+            {message('Download')}
           </button>
           <button
             type="button"
@@ -142,7 +146,7 @@ export function SaveReviewDialog() {
               editorStore.dismissSaveReview();
             }}
           >
-            Cancel
+            {message('Cancel')}
           </button>
         </div>
       </div>

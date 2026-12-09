@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { isTextTarget } from '../keys';
 import { HelpDialog } from './HelpDialog';
 import { onOpenGuide } from './openGuide';
@@ -46,10 +48,10 @@ export function HelpButton() {
         ref={buttonRef}
         type="button"
         className="help-button"
-        aria-label="Help"
+        aria-label={message('Help')}
         aria-haspopup="dialog"
         aria-expanded={open}
-        data-tip="Open the guide (?)"
+        data-tip={message('Open the guide (?)')}
         onClick={() => {
           setPage(undefined);
           setOpen(true);

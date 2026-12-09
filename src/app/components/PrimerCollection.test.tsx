@@ -140,6 +140,31 @@ describe('My primers', () => {
     ]);
   });
 
+  it('selects and reveals a saved primer site when its name is clicked with Find off', async () => {
+    await setup();
+    await paste(LIST);
+    fireEvent.click(within(screen.getByRole('table', { name: 'My primers' })).getByText('rev1'));
+    await screen.findByRole('list', { name: 'Primer sites' });
+    expect(editorStore.getState().selection).toEqual({ start: 600, end: 621 });
+    expect(editorStore.getState().reveal?.position).toBe(600);
+    expect(editorStore.document?.features.all()).toHaveLength(0);
+  });
+
+  it('keeps the prior selection when a clicked primer has no matching site', async () => {
+    await setup();
+    await paste(LIST);
+    act(() => {
+      editorStore.setSelection({ start: 2, end: 7 });
+    });
+    fireEvent.click(
+      within(screen.getByRole('table', { name: 'My primers' })).getByRole('button', {
+        name: 'stray',
+      }),
+    );
+    await screen.findByText(/No site for this primer/);
+    expect(editorStore.getState().selection).toEqual({ start: 2, end: 7 });
+  });
+
   it('shows the search limits only while Find is on (#226)', async () => {
     await setup();
     await paste(LIST);

@@ -15,6 +15,7 @@ import {
   partFromFeature,
   primerFromFeature,
 } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import {
   type FeatureThickness,
@@ -207,7 +208,7 @@ export function FeatureEditor({ doc, feature }: Props) {
       }}
     >
       <label className="feature-editor__field">
-        <span>Name</span>
+        <span>{message('Name')}</span>
         <input
           ref={nameRef}
           className="panel__search"
@@ -218,7 +219,7 @@ export function FeatureEditor({ doc, feature }: Props) {
         />
       </label>
       <label className="feature-editor__field">
-        <span>Type</span>
+        <span>{message('Type')}</span>
         <input
           className="panel__search"
           list="feature-types"
@@ -239,7 +240,7 @@ export function FeatureEditor({ doc, feature }: Props) {
       {/* A protein has one strand (#66). */}
       {!doc.isProtein && (
         <label className="feature-editor__field">
-          <span>Strand</span>
+          <span>{message('Strand')}</span>
           <select
             className="panel__select"
             value={strand}
@@ -247,34 +248,38 @@ export function FeatureEditor({ doc, feature }: Props) {
               setStrand(e.target.value === 'reverse' ? 'reverse' : 'forward');
             }}
           >
-            <option value="forward">Forward (→)</option>
-            <option value="reverse">Reverse (←)</option>
+            <option value="forward">{message('Forward (→)')}</option>
+            <option value="reverse">{message('Reverse (←)')}</option>
           </select>
         </label>
       )}
       <label className="feature-editor__field">
-        <span>Thickness</span>
+        <span>{message('Thickness')}</span>
         <select
           className="panel__select"
           value={thickness ?? 'default'}
-          data-tip="How thick the feature's bar is drawn in the sequence view and on the map"
+          data-tip={message(
+            "How thick the feature's bar is drawn in the sequence view and on the map",
+          )}
           onChange={(e) => {
             const value = e.target.value;
             setThickness(isFeatureThickness(value) ? value : null);
           }}
         >
           <option value="default">
-            As its type ({THICKNESS_LABELS[defaultThickness(type.trim())].toLowerCase()})
+            {message('As its type ({0})', [
+              localizeLabel(THICKNESS_LABELS[defaultThickness(type.trim())]).toLowerCase(),
+            ])}
           </option>
           {(['thin', 'medium', 'full'] as const).map((t) => (
             <option key={t} value={t}>
-              {THICKNESS_LABELS[t]}
+              {localizeLabel(THICKNESS_LABELS[t])}
             </option>
           ))}
         </select>
       </label>
       <label className="feature-editor__field">
-        <span>Location</span>
+        <span>{message('Location')}</span>
         <input
           className={`panel__search panel__mono-input${locationError === null ? '' : ' panel__search--invalid'}`}
           spellCheck={false}
@@ -286,17 +291,19 @@ export function FeatureEditor({ doc, feature }: Props) {
         />
         <span className="feature-editor__hint">
           {locationError ??
-            '1-based, e.g. 100..450 or join(100..200,300..450). Wrap the origin with 4000..120.'}
+            message(
+              '1-based, e.g. 100..450 or join(100..200,300..450). Wrap the origin with 4000..120.',
+            )}
         </span>
       </label>
       <fieldset className="feature-editor__qualifiers">
-        <legend>Qualifiers</legend>
+        <legend>{message('Qualifiers')}</legend>
         {qualifiers.map((q) => (
           <div key={q.key} className="feature-editor__qualifier">
             <input
               className="panel__search"
-              placeholder="name"
-              aria-label="Qualifier name"
+              placeholder={message('name')}
+              aria-label={message('Qualifier name')}
               value={q.name}
               onChange={(e) => {
                 update(q.key, { name: e.target.value });
@@ -304,8 +311,8 @@ export function FeatureEditor({ doc, feature }: Props) {
             />
             <input
               className="panel__search"
-              placeholder={q.flag ? '(flag)' : 'value'}
-              aria-label="Qualifier value"
+              placeholder={q.flag ? message('(flag)') : message('value')}
+              aria-label={message('Qualifier value')}
               disabled={q.flag}
               value={q.flag ? '' : q.value}
               onChange={(e) => {
@@ -315,7 +322,7 @@ export function FeatureEditor({ doc, feature }: Props) {
             <button
               type="button"
               className="button button--quiet button--small"
-              aria-label="Remove qualifier"
+              aria-label={message('Remove qualifier')}
               onClick={() => {
                 setQualifiers((rows) => rows.filter((r) => r.key !== q.key));
               }}
@@ -332,7 +339,7 @@ export function FeatureEditor({ doc, feature }: Props) {
             setNextKey((k) => k + 1);
           }}
         >
-          Add qualifier
+          {message('Add qualifier')}
         </button>
       </fieldset>
       {hasTool(doc, 'detectFeatures') && (
@@ -340,7 +347,9 @@ export function FeatureEditor({ doc, feature }: Props) {
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="Keep this feature's bases in My parts, in this browser, for Detect features to look for in other documents"
+            data-tip={message(
+              "Keep this feature's bases in My parts, in this browser, for Detect features to look for in other documents",
+            )}
             onClick={() => {
               void saveMyParts([partFromFeature(doc, feature)], 'feature').then((r) => {
                 setSavedPart(
@@ -353,7 +362,7 @@ export function FeatureEditor({ doc, feature }: Props) {
               });
             }}
           >
-            Save to My parts
+            {message('Save to My parts')}
           </button>{' '}
           {savedPart}
         </p>
@@ -363,7 +372,9 @@ export function FeatureEditor({ doc, feature }: Props) {
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="Keep this primer in My primers, in this browser, as it is saved in the document"
+            data-tip={message(
+              'Keep this primer in My primers, in this browser, as it is saved in the document',
+            )}
             onClick={() => {
               const draft = primerFromFeature(doc, feature);
               if (draft === null) return;
@@ -374,14 +385,14 @@ export function FeatureEditor({ doc, feature }: Props) {
               });
             }}
           >
-            Save to My primers
+            {message('Save to My primers')}
           </button>{' '}
           {savedPrimer}
         </p>
       )}
       <div className="feature-editor__actions">
         <button type="submit" className="button button--primary button--small" disabled={!valid}>
-          Save changes
+          {message('Save changes')}
         </button>
         <button
           type="button"
@@ -390,7 +401,7 @@ export function FeatureEditor({ doc, feature }: Props) {
             editorStore.cancelFeatureEdit();
           }}
         >
-          Cancel
+          {message('Cancel')}
         </button>
         <button
           type="button"
@@ -399,7 +410,7 @@ export function FeatureEditor({ doc, feature }: Props) {
             editorStore.removeEditedFeature();
           }}
         >
-          Remove feature
+          {message('Remove feature')}
         </button>
       </div>
     </form>

@@ -2,6 +2,7 @@ import { analytics } from '../analytics';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import { type SeqDocument, extractRange, hasTool, isEmptyRange } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { backUpAll, pickBackupAndRestore } from '../backup';
 import { EXAMPLES } from '../examples';
@@ -20,8 +21,8 @@ import { ToolbarContent } from './ToolbarIcon';
 
 interface Props {
   readonly doc: SeqDocument;
-  /** Opens the file picker (kept in the toolbar, which owns the fallback input). */
-  readonly onOpenFile: () => void;
+  /** Browser-only: the desktop sidebar owns all sequence entry actions. */
+  readonly onOpenFile: (() => void) | undefined;
   /** Compare with…: asks which tab or file, or picks a file the same way. */
   readonly onCompare: () => void;
 }
@@ -133,33 +134,42 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
       <button
         type="button"
         className="button"
-        aria-label="File"
-        data-tip="File: open, save, export and share"
+        aria-label={message('File')}
+        data-tip={message(
+          onOpenFile === undefined
+            ? 'File: save, export and share'
+            : 'File: open, save, export and share',
+        )}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        <ToolbarContent icon="file">File</ToolbarContent> <span className="button__caret">▾</span>
+        <ToolbarContent icon="file">{message('File')}</ToolbarContent>{' '}
+        <span className="button__caret">▾</span>
       </button>
       {open && (
-        <div className="menu__list menu__list--start" role="menu" aria-label="File">
-          <Item
-            tip="Start an empty sequence to type or paste into"
-            onClick={run(() => {
-              editorStore.requestNewDocument();
-            })}
-          >
-            New
-          </Item>
-          <Item onClick={run(onOpenFile)}>Open file…</Item>
-          <Item
-            tip="Fetch GenBank or GenPept records by accession number. Only the accessions are sent, to NCBI."
-            onClick={run(() => {
-              editorStore.requestNcbi();
-            })}
-          >
-            Open from NCBI…
-          </Item>
+        <div className="menu__list menu__list--start" role="menu" aria-label={message('File')}>
+          {onOpenFile !== undefined && (
+            <>
+              <Item
+                tip="Start an empty sequence to type or paste into"
+                onClick={run(() => {
+                  editorStore.requestNewDocument();
+                })}
+              >
+                {message('New')}
+              </Item>
+              <Item onClick={run(onOpenFile)}>{message('Open file…')}</Item>
+              <Item
+                tip="Fetch GenBank or GenPept records by accession number. Only the accessions are sent, to NCBI."
+                onClick={run(() => {
+                  editorStore.requestNcbi();
+                })}
+              >
+                {message('Open from NCBI…')}
+              </Item>
+            </>
+          )}
           <Item
             tip="Show the predicted structure of the selected CDS or the open protein, from the AlphaFold DB. The feature’s name goes to UniProt to list entries; the AlphaFold DB gets only the accession, when you press Fetch."
             onClick={run(() => {
@@ -167,7 +177,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               editorStore.requestStructure();
             })}
           >
-            Protein structure…
+            {message('Protein structure…')}
           </Item>
           <Item
             tip="Check a plate of whole-plasmid sequencing results against the constructs they should be"
@@ -175,7 +185,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               editorStore.requestVerifyClones();
             })}
           >
-            Verify clones…
+            {message('Verify clones…')}
           </Item>
           <Item
             tip="Align three to fifty sequences with each other, from a box of records, without opening them"
@@ -183,15 +193,15 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               editorStore.requestMsa();
             })}
           >
-            Multiple alignment…
+            {message('Multiple alignment…')}
           </Item>
-          {example !== undefined && (
+          {onOpenFile !== undefined && example !== undefined && (
             <Item
               onClick={run(() => {
                 openExample(example);
               })}
             >
-              Open example
+              {message('Open example')}
             </Item>
           )}
           <div className="menu__separator" role="separator" />
@@ -202,7 +212,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
                 if (documentId !== null) report(persistence.keepStored([documentId]));
               })}
             >
-              Keep this document
+              {message('Keep this document')}
             </Item>
           )}
           <Item
@@ -216,7 +226,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(persistence.download());
             })}
           >
-            {doc.isProtein ? 'Download GenPept…' : 'Download GenBank…'}
+            {doc.isProtein ? message('Download GenPept…') : message('Download GenBank…')}
           </Item>
           <Item
             tip={`Write this document out as a SnapGene .${doc.isProtein ? 'prot' : 'dna'} file. What SnapGene cannot hold is listed first.`}
@@ -224,7 +234,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(persistence.downloadSnapGene());
             })}
           >
-            Download SnapGene…
+            {message('Download SnapGene…')}
           </Item>
           <Item
             shortcut={shareKey}
@@ -233,7 +243,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(copyShareLink(doc));
             })}
           >
-            Copy share link
+            {message('Copy share link')}
           </Item>
           <Item
             disabled={!hasSelection}
@@ -243,14 +253,14 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(copyShareLink(doc, selection));
             })}
           >
-            Copy link to selection
+            {message('Copy link to selection')}
           </Item>
           <Item
             shortcut={compareKey}
             tip="Show how this document differs from another open document or a file on disk. Neither is changed and nothing is opened."
             onClick={run(onCompare)}
           >
-            Compare with…
+            {message('Compare with…')}
           </Item>
           <div className="menu__separator" role="separator" />
           <Item
@@ -259,7 +269,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(backUpAll());
             })}
           >
-            Back up all documents…
+            {message('Back up all documents…')}
           </Item>
           <Item
             tip="Read a backup file back in. Documents are merged by id; a copy here that is as new or newer is kept."
@@ -267,7 +277,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               report(pickBackupAndRestore());
             })}
           >
-            Restore from backup…
+            {message('Restore from backup…')}
           </Item>
           <div className="menu__separator" role="separator" />
           <Item
@@ -276,7 +286,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               setExporting(true);
             })}
           >
-            Export figure…
+            {message('Export figure…')}
           </Item>
           <Item
             onClick={run(() => {
@@ -284,7 +294,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               downloadText(fileNameFor(doc, 'fasta'), serialize(doc, 'fasta'));
             })}
           >
-            Export sequence as FASTA
+            {message('Export sequence as FASTA')}
           </Item>
           {doc.read !== null ? (
             <Item
@@ -296,7 +306,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
                 });
               })}
             >
-              Export read as FASTQ
+              {message('Export read as FASTQ')}
             </Item>
           ) : (
             readSetAside(doc, history) && (
@@ -305,7 +315,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
                 tip="The bases were edited since the read was opened, so its qualities no longer describe them. Undo back to the read to export it as FASTQ."
                 onClick={() => undefined}
               >
-                Export read as FASTQ
+                {message('Export read as FASTQ')}
               </Item>
             )
           )}
@@ -323,7 +333,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               downloadText(cdsProteinFileName(doc), cdsProteinFasta(doc, cdsFeatures));
             })}
           >
-            Download protein FASTA…
+            {message('Download protein FASTA…')}
           </Item>
           <Item
             disabled={!hasSelection}
@@ -334,7 +344,9 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               downloadText(fileNameFor(sub, 'genbank'), serialize(sub, 'genbank'));
             })}
           >
-            {doc.isProtein ? 'Export selection as GenPept' : 'Export selection as GenBank'}
+            {doc.isProtein
+              ? message('Export selection as GenPept')
+              : message('Export selection as GenBank')}
           </Item>
           <Item
             disabled={!hasSelection}
@@ -345,7 +357,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               downloadText(fileNameFor(sub, 'fasta'), serialize(sub, 'fasta'));
             })}
           >
-            Export selection as FASTA
+            {message('Export selection as FASTA')}
           </Item>
           <div className="menu__separator" role="separator" />
           <Item
@@ -354,7 +366,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               editorStore.showFiles();
             })}
           >
-            Show files
+            {message('Show files')}
           </Item>
           <Item
             tip="Close this tab (the document stays stored in this browser)"
@@ -362,7 +374,7 @@ export function FileMenu({ doc, onOpenFile, onCompare }: Props) {
               editorStore.closeDocument();
             })}
           >
-            Close
+            {message('Close')}
           </Item>
         </div>
       )}

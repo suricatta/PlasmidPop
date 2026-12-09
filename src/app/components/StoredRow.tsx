@@ -1,4 +1,5 @@
 import { formatLength } from '@/core';
+import { message } from '@/i18n/messages';
 import { type DocumentSummary, type ListEntry, sameTag } from '@/storage';
 
 import { formatWhen } from '../formatWhen';
@@ -43,7 +44,7 @@ function Row({ doc, actions }: { doc: DocumentSummary; actions: RowActions }) {
         <input
           type="checkbox"
           className="recent__select"
-          aria-label={`Select ${doc.name}`}
+          aria-label={message('Select {0}', [doc.name])}
           checked={selected?.has(doc.id) ?? false}
           onMouseDown={(e) => {
             // A Shift-click would also select the text between the rows.
@@ -59,7 +60,7 @@ function Row({ doc, actions }: { doc: DocumentSummary; actions: RowActions }) {
       {renamingId === doc.id ? (
         <InlineRename
           value={doc.name}
-          label="Document name"
+          label={message('Document name')}
           className="recent__rename"
           onCommit={(name) => {
             actions.onRename(doc.id, name);
@@ -77,22 +78,27 @@ function Row({ doc, actions }: { doc: DocumentSummary; actions: RowActions }) {
           <span className="recent__name">
             <span className="recent__title-text">{doc.name}</span>
             {openIds.has(doc.id) && (
-              <span className="recent__badge" data-tip="Open in a tab">
-                open
+              <span className="recent__badge" data-tip={message('Open in a tab')}>
+                {message('open')}
               </span>
             )}
             {actions.showTags === true &&
               (doc.tags ?? [])
                 .filter((t) => !(actions.hideTags ?? []).some((h) => sameTag(h, t)))
                 .map((t) => (
-                  <span key={t} className="recent__badge recent__badge--tag" data-tip="Tag">
+                  <span
+                    key={t}
+                    className="recent__badge recent__badge--tag"
+                    data-tip={message('Tag')}
+                  >
                     {t}
                   </span>
                 ))}
           </span>
           <span className="recent__meta">
             {formatLength(doc.length, doc.alphabet)},{' '}
-            {doc.alphabet === 'protein' ? 'protein' : doc.topology}, {doc.featureCount} features
+            {doc.alphabet === 'protein' ? message('protein') : doc.topology}, {doc.featureCount}
+            {' ' + message('features')}
             {doc.fileName === null ? '' : `, ${doc.fileName}`}
           </span>
           <span className="recent__when">{formatWhen(doc.updatedAt)}</span>
@@ -102,33 +108,33 @@ function Row({ doc, actions }: { doc: DocumentSummary; actions: RowActions }) {
         <button
           type="button"
           className="button button--quiet button--small"
-          data-tip="Keep this document: it stays under Recent files"
+          data-tip={message('Keep this document: it stays under Recent files')}
           onClick={() => {
             actions.onKeep?.([doc.id]);
           }}
         >
-          Keep
+          {message('Keep')}
         </button>
       )}
       <button
         type="button"
         className="button button--quiet button--small"
-        data-tip="Give this document a different name"
+        data-tip={message('Give this document a different name')}
         onClick={() => {
           actions.onStartRename(doc.id);
         }}
       >
-        Rename
+        {message('Rename')}
       </button>
       <button
         type="button"
         className="button button--quiet button--small"
-        data-tip="Remove from this browser's storage (Undo for a few seconds)"
+        data-tip={message("Remove from this browser's storage (Undo for a few seconds)")}
         onClick={() => {
           actions.onRemove([doc]);
         }}
       >
-        Remove
+        {message('Remove')}
       </button>
     </li>
   );
@@ -162,7 +168,10 @@ export function StoredList({
                   <input
                     type="checkbox"
                     className="recent__select"
-                    aria-label={`Select the ${e.rows.length.toString()} products of ${e.parentName}`}
+                    aria-label={message('Select the {0} products of {1}', [
+                      e.rows.length.toString(),
+                      e.parentName,
+                    ])}
                     checked={ids.every((id) => selected?.has(id) ?? false)}
                     onClick={(ev) => {
                       ev.stopPropagation();
@@ -173,7 +182,9 @@ export function StoredList({
                   />
                 )}
                 <span className="recent__title-text">
-                  {e.rows.length.toString()} products of {e.parentName}
+                  {e.rows.length.toString()}
+                  {' ' + message('products of') + ' '}
+                  {e.parentName}
                 </span>
                 <span
                   className="recent__group-actions"
@@ -189,7 +200,7 @@ export function StoredList({
                         actions.onKeep?.(ids);
                       }}
                     >
-                      Keep all
+                      {message('Keep all')}
                     </button>
                   )}
                   {actions.onOpenGroup !== undefined && (
@@ -199,15 +210,18 @@ export function StoredList({
                       data-tip={
                         capped
                           ? `Opens the first ${limit.toString()} of the ${e.rows.length.toString()} products, in the order shown`
-                          : 'Open every product, each in a tab'
+                          : message('Open every product, each in a tab')
                       }
                       onClick={() => {
                         actions.onOpenGroup?.(e.rows);
                       }}
                     >
                       {capped
-                        ? `Open first ${limit.toString()} of ${e.rows.length.toString()}`
-                        : 'Open all'}
+                        ? message('Open first {0} of {1}', [
+                            limit.toString(),
+                            e.rows.length.toString(),
+                          ])
+                        : message('Open all')}
                     </button>
                   )}
                   {actions.onTagGroup !== undefined && (
@@ -219,7 +233,7 @@ export function StoredList({
                         actions.onTagGroup?.(e.rows, e.parentName);
                       }}
                     >
-                      Tag family
+                      {message('Tag family')}
                     </button>
                   )}
                   <button
@@ -229,7 +243,7 @@ export function StoredList({
                       actions.onRemove(e.rows);
                     }}
                   >
-                    Remove all
+                    {message('Remove all')}
                   </button>
                 </span>
               </summary>

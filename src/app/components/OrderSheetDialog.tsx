@@ -9,6 +9,7 @@ import {
   buildOrderSheet,
   sameBases,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { downloadText } from '../saveFile';
@@ -63,7 +64,7 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
         aria-labelledby="order-title"
       >
         <h2 id="order-title" className="dialog__title">
-          Order sheet
+          {message('Order sheet')}
         </h2>
         <div className="dialog__body">
           <p className="panel__note">
@@ -73,10 +74,10 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
           </p>
           <div className="protocol__inputs">
             <label className="panel__field">
-              <span>Scale</span>
+              <span>{message('Scale')}</span>
               <input
                 className="panel__input"
-                aria-label="Scale"
+                aria-label={message('Scale')}
                 value={scale}
                 onChange={(e) => {
                   setScale(e.target.value);
@@ -84,10 +85,10 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
               />
             </label>
             <label className="panel__field">
-              <span>Purification</span>
+              <span>{message('Purification')}</span>
               <input
                 className="panel__input"
-                aria-label="Purification"
+                aria-label={message('Purification')}
                 value={purification}
                 onChange={(e) => {
                   setPurification(e.target.value);
@@ -95,22 +96,22 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
               />
             </label>
             <label className="panel__field">
-              <span>Wells fill</span>
+              <span>{message('Wells fill')}</span>
               <select
                 className="panel__select"
-                aria-label="Wells fill"
+                aria-label={message('Wells fill')}
                 value={wellOrder}
                 onChange={(e) => {
                   setWellOrder(e.target.value === 'column' ? 'column' : 'row');
                 }}
               >
-                <option value="row">along rows (A1, A2, …)</option>
-                <option value="column">down columns (A1, B1, …)</option>
+                <option value="row">{message('along rows (A1, A2, …)')}</option>
+                <option value="column">{message('down columns (A1, B1, …)')}</option>
               </select>
             </label>
           </div>
           {sheet.problems.length > 0 && (
-            <ul className="panel__list" aria-label="Problems with the order">
+            <ul className="panel__list" aria-label={message('Problems with the order')}>
               {sheet.problems.map((p) => (
                 <li key={p} className="dt__warn">
                   {p}
@@ -120,18 +121,18 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
           )}
           {same.length > 0 && (
             <p className="dt__warn">
-              Same bases under different names, paid for twice:{' '}
+              {message('Same bases under different names, paid for twice:')}{' '}
               {same.map((s) => s.names.join(' = ')).join('; ')}.
             </p>
           )}
-          <table className="dt" aria-label="Order sheet preview">
+          <table className="dt" aria-label={message('Order sheet preview')}>
             <thead>
               <tr>
-                <th>Plate</th>
-                <th>Well</th>
-                <th>Name</th>
-                <th>Sequence</th>
-                <th>Length</th>
+                <th>{message('Plate')}</th>
+                <th>{message('Well')}</th>
+                <th>{message('Name')}</th>
+                <th>{message('Sequence')}</th>
+                <th>{message('Length')}</th>
               </tr>
             </thead>
             <tbody>
@@ -154,7 +155,7 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
         </div>
         <div className="dialog__actions">
           <button type="button" className="button" onClick={onClose}>
-            Close
+            {message('Close')}
           </button>
           <button
             type="button"
@@ -162,12 +163,12 @@ export function OrderSheetDialog({ oligos, onClose, download = downloadText }: P
             disabled={sheet.problems.length > 0 || sheet.lines.length === 0}
             data-tip={
               sheet.problems.length > 0
-                ? 'Fix the problems listed first: a vendor rejects them'
-                : 'Download the order sheet as CSV'
+                ? message('Fix the problems listed first: a vendor rejects them')
+                : message('Download the order sheet as CSV')
             }
             onClick={save}
           >
-            Download CSV
+            {message('Download CSV')}
           </button>
         </div>
       </div>

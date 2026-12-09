@@ -1,4 +1,5 @@
 import type { SeqDocument } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { type EnzymePage, enzymeWorkspace } from '../enzymeWorkspace';
 import { rememberPanel } from '../state/panelMemory';
@@ -72,13 +73,13 @@ export function EnzymeWorkspace({ doc, layout = 'split' }: Props) {
   return (
     <WorkspaceShell
       doc={doc}
-      name="Enzyme"
-      title="Enzymes"
+      name={message('Enzyme')}
+      title={message('Enzymes')}
       layout={layout}
       pages={enzymeWorkspace.pages.map((p) => ({
         id: p,
-        label: LABELS[p],
-        heading: HEADINGS[p],
+        label: localizeLabel(LABELS[p]),
+        heading: localizeLabel(HEADINGS[p]),
         icon: ICONS[p],
         badge: badge(p),
       }))}
@@ -91,7 +92,7 @@ export function EnzymeWorkspace({ doc, layout = 'split' }: Props) {
             {listedEnzymes.toLocaleString()} of {enzymeSetInfo.count.toLocaleString()}
           </span>
         ) : page === 'digest' && ready && shownEnzymes.size === 0 ? (
-          <span className="panel__heading-note">Nothing is ticked</span>
+          <span className="panel__heading-note">{message('Nothing is ticked')}</span>
         ) : undefined
       }
       head={<GrownIn doc={doc} className="ws__host" />}
@@ -114,7 +115,7 @@ export function EnzymeWorkspace({ doc, layout = 'split' }: Props) {
       )}
       {page === 'pairs' && (
         <div className="panel enzymes enzymes--page">
-          {!ready && <p className="panel__note">Scanning for restriction sites…</p>}
+          {!ready && <p className="panel__note">{message('Scanning for restriction sites…')}</p>}
           {ready && (
             <DoubleDigests
               listed={rows}

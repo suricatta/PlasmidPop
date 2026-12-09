@@ -5,6 +5,7 @@ import {
   hostMarksFromBits,
   isHostMethylationSensitive,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { cutCountPhrase } from '../state/cutFilter';
 import { editorStore } from '../state/editorStore';
@@ -46,8 +47,12 @@ function MethylationNote({ count, of }: { readonly count: number; readonly of: n
       className="enzyme-row__methylation"
       data-tip="Most laboratory E. coli strains methylate GATC (Dam) and CCWGG (Dcm). Grow the plasmid in a dam–/dcm– strain, or use an isoschizomer that is not sensitive, to cut these sites."
     >
-      {count === of ? (of === 1 ? 'Its site' : `All ${of} sites`) : `${count} of ${of} sites`} may
-      be blocked by Dam/Dcm methylation
+      {count === of
+        ? of === 1
+          ? message('Its site')
+          : message('All {0} sites', [of])
+        : message('{0} of {1} sites', [count, of])}
+      {' ' + message('may be blocked by Dam/Dcm methylation')}
     </span>
   );
 }
@@ -68,7 +73,7 @@ export function GrownIn({
       className={className}
       data-tip="Where the DNA was grown. An ordinary laboratory strain methylates GATC (Dam) and CCWGG (Dcm), which blocks some enzymes; DNA made by PCR carries neither"
     >
-      <span>Grown in</span>
+      <span>{message('Grown in')}</span>
       <select
         className="panel__select"
         aria-label="Host methylation"
@@ -155,7 +160,7 @@ export function EnzymeRow({
     <li className="enzyme-row" ref={liRef}>
       <label
         className="enzyme-row__toggle"
-        data-tip="Tick to draw this enzyme's cut sites and to digest with it"
+        data-tip={message("Tick to draw this enzyme's cut sites and to digest with it")}
       >
         <input
           type="checkbox"
@@ -168,7 +173,7 @@ export function EnzymeRow({
         {members.length > 1 && (
           <span
             className="enzyme-row__more"
-            data-tip={`Same site and cut: ${describeOthers(enzyme, members)}`}
+            data-tip={message('Same site and cut: {0}', [describeOthers(enzyme, members)])}
           >
             {' '}
             +{members.length - 1}
@@ -188,11 +193,13 @@ export function EnzymeRow({
               key={i}
               type="button"
               className={`link link--mono${host.length > 0 ? ' link--methylated' : ''}`}
-              data-tip={`Select the ${enzyme.name} site cut after base ${describeSite(s, doc)}${
+              data-tip={message('Select the {0} site cut after base {1}{2}', [
+                enzyme.name,
+                describeSite(s, doc),
                 host.length > 0
                   ? ` — ${host.join(' and ')} methylation overlaps it, so it may not cut DNA grown in a ${host.map((h) => h.toLowerCase()).join('+/')}+ strain of E. coli`
-                  : ''
-              }`}
+                  : '',
+              ])}
               onClick={() => {
                 selectCutSite(s);
               }}
@@ -203,7 +210,10 @@ export function EnzymeRow({
           );
         })}
         {count > MAX_SITES_SHOWN && (
-          <span className="enzyme-row__more" data-tip={`${enzyme.name} cuts ${count} times in all`}>
+          <span
+            className="enzyme-row__more"
+            data-tip={message('{0} cuts {1} times in all', [enzyme.name, count])}
+          >
             +{count - MAX_SITES_SHOWN}
           </span>
         )}

@@ -9,6 +9,7 @@ import {
   formatSpan,
   secondaryReach,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { copyText } from '../clipboard';
 import { PRIMER_BLAST_SENDS } from '../primerBlast';
@@ -81,9 +82,9 @@ function SpecCell() {
   return (
     <span
       className="spec spec--none"
-      data-tip="Not checked. Check specificity… opens NCBI Primer-BLAST"
+      data-tip={message('Not checked. Check specificity… opens NCBI Primer-BLAST')}
     >
-      not checked
+      {message('not checked')}
     </span>
   );
 }
@@ -102,23 +103,23 @@ function OligoRow({
 }) {
   return (
     <tr>
-      <th scope="row">{strand === 'forward' ? '→ Forward' : '← Reverse'}</th>
+      <th scope="row">{strand === 'forward' ? message('→ Forward') : message('← Reverse')}</th>
       <td className="panel__mono dt__seq">{primer.sequence}</td>
       <td className="wst__n">{primer.length} nt</td>
-      <td className="wst__n" data-tip="Melting temperature">
+      <td className="wst__n" data-tip={message('Melting temperature')}>
         Tm {primer.tm.toFixed(1)}
       </td>
-      <td className="wst__n" data-tip="GC content">
+      <td className="wst__n" data-tip={message('GC content')}>
         GC {pct(primer.gc)}
       </td>
-      <td className="wst__n" data-tip="Where it anneals">
+      <td className="wst__n" data-tip={message('Where it anneals')}>
         {formatSpan(site, seqLength)}
       </td>
       <td
         className={primer.gcClamp ? 'dt__ok' : 'dt__warn'}
-        data-tip="Whether the 3′ end is G or C"
+        data-tip={message('Whether the 3′ end is G or C')}
       >
-        {primer.gcClamp ? 'clamp' : 'no clamp'}
+        {primer.gcClamp ? message('clamp') : message('no clamp')}
       </td>
     </tr>
   );
@@ -169,9 +170,12 @@ function PairDetail({ doc, design, row, onSaid }: DetailProps) {
   const two = (a: number, b: number): string => `${a} · ${b}`;
   const twoDg = (a: number, b: number): string => `${formatDg(a)} · ${formatDg(b)}`;
   return (
-    <aside className="detail" aria-label={`Pair ${rank}`}>
+    <aside className="detail" aria-label={message('Pair {0}', [rank])}>
       <div className="detail__head">
-        <strong>Pair {rank}</strong>
+        <strong>
+          {message('Pair') + ' '}
+          {rank}
+        </strong>
         <span className="dnote">
           {pair.productLength.toLocaleString()} bp · {formatSpan(product, doc.length)} · ΔTm{' '}
           {pair.tmDifference.toFixed(1)} °C
@@ -184,7 +188,7 @@ function PairDetail({ doc, design, row, onSaid }: DetailProps) {
               design.setFollowMap(e.target.checked);
             }}
           />
-          Show on map
+          {message('Show on map')}
         </label>
       </div>
       <table className="dt">
@@ -205,21 +209,27 @@ function PairDetail({ doc, design, row, onSaid }: DetailProps) {
       </table>
       <div className="detail__checks">
         <span data-tip="Free energy of the best hairpin, forward · reverse, kcal/mol; more negative is more stable">
-          hairpin ΔG {twoDg(...checks.hairpin)}
+          {message('hairpin ΔG') + ' '}
+          {twoDg(...checks.hairpin)}
         </span>
         <span data-tip="Free energy of the best self-dimer, forward · reverse, kcal/mol">
-          self-dimer ΔG {twoDg(...checks.selfDimer)}
+          {message('self-dimer ΔG') + ' '}
+          {twoDg(...checks.selfDimer)}
         </span>
         <span data-tip="Free energy of the best dimer between the two primers, kcal/mol">
-          cross-dimer ΔG {formatDg(checks.crossDimerDg)}
+          {message('cross-dimer ΔG') + ' '}
+          {formatDg(checks.crossDimerDg)}
         </span>
         <span data-tip="3′ end pairing with itself, forward · reverse, and between the two, bp">
-          3′ dimer {two(...checks.threePrimeSelf)} · cross {checks.crossDimer}
+          {message('3′ dimer') + ' '}
+          {two(...checks.threePrimeSelf)}
+          {' ' + message('· cross') + ' '}
+          {checks.crossDimer}
         </span>
         <span data-tip="Other sites on this document each primer would also anneal to, forward · reverse">
-          elsewhere{' '}
+          {message('elsewhere')}{' '}
           {checks.elsewhere[0] === 0 && checks.elsewhere[1] === 0
-            ? 'none'
+            ? message('none')
             : two(...checks.elsewhere)}
         </span>
       </div>
@@ -233,34 +243,34 @@ function PairDetail({ doc, design, row, onSaid }: DetailProps) {
         <button
           type="button"
           className="button button--small"
-          aria-label="Add both as features"
-          data-tip="Annotate both sites as primer_bind features, one undo step"
+          aria-label={message('Add both as features')}
+          data-tip={message('Annotate both sites as primer_bind features, one undo step')}
           onClick={() => {
             addBoth(pair, rank);
           }}
         >
-          Add both
+          {message('Add both')}
         </button>
         <button
           type="button"
           className="button button--small"
-          data-tip="Keep both primers in My primers, in this browser"
+          data-tip={message('Keep both primers in My primers, in this browser')}
           onClick={() => {
             void saveBoth(doc, design.designedFor, pair, rank).then(onSaid);
           }}
         >
-          Save both
+          {message('Save both')}
         </button>
         <button
           type="button"
           className="button button--small"
-          data-tip="Copy both oligos, 5′ to 3′, name and bases a line each"
+          data-tip={message('Copy both oligos, 5′ to 3′, name and bases a line each')}
           onClick={() => {
             copyText(pairAsText(pair, rank));
             onSaid('Copied both primers.');
           }}
         >
-          Copy
+          {message('Copy')}
         </button>
         <span className="actions__gap" />
         <CheckSpecificity
@@ -322,13 +332,16 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
   );
 
   if (pairs === null) {
-    return <p className="panel__note">No design yet. Design primers for a target first.</p>;
+    return (
+      <p className="panel__note">{message('No design yet. Design primers for a target first.')}</p>
+    );
   }
   if (pairs.length === 0) {
     return (
       <p className="panel__note">
-        No suitable pairs for {designedFor}. Try a different region, look further from it, or loosen
-        the settings.
+        {message('No suitable pairs for') + ' '}
+        {designedFor}
+        {message('. Try a different region, look further from it, or loosen the settings.')}
       </p>
     );
   }
@@ -382,26 +395,26 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
         {layout === 'phone' && (
           <select
             className="panel__select"
-            aria-label="Sort by"
+            aria-label={message('Sort by')}
             value={`${sort.key}:${sort.dir}`}
             onChange={(e) => {
               const [key, dir] = e.target.value.split(':') as [ResultsSortKey, 'asc' | 'desc'];
               setSort({ key, dir });
             }}
           >
-            <option value="rank:asc">Rank</option>
-            <option value="product:asc">Product, shortest first</option>
-            <option value="product:desc">Product, longest first</option>
-            <option value="dtm:asc">ΔTm, smallest first</option>
-            <option value="fwdTm:asc">Forward Tm</option>
-            <option value="revTm:asc">Reverse Tm</option>
+            <option value="rank:asc">{message('Rank')}</option>
+            <option value="product:asc">{message('Product, shortest first')}</option>
+            <option value="product:desc">{message('Product, longest first')}</option>
+            <option value="dtm:asc">{message('ΔTm, smallest first')}</option>
+            <option value="fwdTm:asc">{message('Forward Tm')}</option>
+            <option value="revTm:asc">{message('Reverse Tm')}</option>
           </select>
         )}
         <input
           className="panel__search results__filter"
           type="search"
-          placeholder="Filter bases, position, #rank"
-          aria-label="Filter pairs"
+          placeholder={message('Filter bases, position, #rank')}
+          aria-label={message('Filter pairs')}
           value={filter.query}
           onChange={(e) => {
             setFilter((f) => ({ ...f, query: e.target.value }));
@@ -419,7 +432,12 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
         </span>
       </div>
       {layout === 'phone' ? (
-        <ul className="plist" aria-label="Candidate pairs" ref={holdRows} onKeyDown={onRowsKeyDown}>
+        <ul
+          className="plist"
+          aria-label={message('Candidate pairs')}
+          ref={holdRows}
+          onKeyDown={onRowsKeyDown}
+        >
           {visible.map(({ index, pair }) => {
             const on = index === selected;
             return (
@@ -453,7 +471,7 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
       ) : (
         <>
           <div className="tablewrap">
-            <table className="wst cands" role="grid" aria-label="Candidate pairs">
+            <table className="wst cands" role="grid" aria-label={message('Candidate pairs')}>
               <thead>
                 <tr>
                   <SortTh
@@ -472,13 +490,13 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
                     numeric
                     tip="Product length, bp"
                   >
-                    Product
+                    {message('Product')}
                   </SortTh>
                   <SortTh column="dtm" sort={sort} onSort={onSort} numeric tip="Tm difference, °C">
                     ΔTm
                   </SortTh>
                   <SortTh column="fwd" sort={sort} onSort={onSort}>
-                    Forward 5′→3′
+                    {message('Forward 5′→3′')}
                   </SortTh>
                   <SortTh column="fwdTm" sort={sort} onSort={onSort} numeric tip="Forward Tm, °C">
                     Tm
@@ -493,7 +511,7 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
                     GC
                   </SortTh>
                   <SortTh column="rev" sort={sort} onSort={onSort}>
-                    Reverse 5′→3′
+                    {message('Reverse 5′→3′')}
                   </SortTh>
                   <SortTh column="revTm" sort={sort} onSort={onSort} numeric tip="Reverse Tm, °C">
                     Tm
@@ -507,8 +525,8 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
                   >
                     GC
                   </SortTh>
-                  <th className="wst__th" data-tip="Specificity (NCBI Primer-BLAST)">
-                    Spec.
+                  <th className="wst__th" data-tip={message('Specificity (NCBI Primer-BLAST)')}>
+                    {message('Spec.')}
                   </th>
                 </tr>
               </thead>
@@ -551,11 +569,13 @@ export function PrimerCandidates({ doc, design, layout }: Props) {
             </table>
           </div>
           {visible.length === 0 && (
-            <p className="panel__note panel__note--quiet">No pair matches the filter.</p>
+            <p className="panel__note panel__note--quiet">
+              {message('No pair matches the filter.')}
+            </p>
           )}
           {detail ?? (
             <p className="panel__note panel__note--quiet results__hint">
-              Select a pair to see it in full and on the map.
+              {message('Select a pair to see it in full and on the map.')}
             </p>
           )}
         </>

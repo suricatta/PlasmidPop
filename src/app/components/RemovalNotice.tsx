@@ -1,6 +1,7 @@
 import { type CSSProperties, useState } from 'react';
 
 import { REMOVAL_HOLD_MS } from '@/storage';
+import { message as uiMessage } from '@/i18n/messages';
 
 import { editorStore, foldRemovalNotices } from '../state/editorStore';
 import { persistence } from '../state/persistence';
@@ -66,7 +67,7 @@ export function RemovalNotice() {
               for (const { key } of folded) persistence.undoRemoval(key);
             }}
           >
-            {folded.length === 1 ? 'Undo' : 'Undo all'}
+            {folded.length === 1 ? uiMessage('Undo') : uiMessage('Undo all')}
           </button>
         </div>
       )}
@@ -81,12 +82,12 @@ export function RemovalNotice() {
               persistence.undoRemoval(key);
             }}
           >
-            Undo
+            {uiMessage('Undo')}
           </button>
           <button
             type="button"
             className="undo-toast__button"
-            aria-label="Dismiss"
+            aria-label={uiMessage('Dismiss')}
             onClick={() => {
               editorStore.dismissRemovalNotice(key);
             }}

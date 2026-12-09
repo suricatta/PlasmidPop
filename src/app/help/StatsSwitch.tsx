@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { type Analytics, analytics as defaultAnalytics } from '../analytics';
 
 interface Props {
@@ -31,12 +33,12 @@ export function StatsSwitch({ tracker = defaultAnalytics }: Props) {
             setOptedOut(next);
           }}
         />
-        Send anonymous usage statistics
+        {message('Send anonymous usage statistics')}
       </label>
       <span className="help__stats-note">
         {blocked
-          ? 'Off: your browser sends a Do-Not-Track or Global Privacy Control signal.'
-          : 'No sequences or file names are ever sent. Takes effect at once.'}
+          ? message('Off: your browser sends a Do-Not-Track or Global Privacy Control signal.')
+          : message('No sequences or file names are ever sent. Takes effect at once.')}
       </span>
     </footer>
   );

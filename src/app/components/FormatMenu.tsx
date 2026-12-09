@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { type Feature, type TranslationScope, GC_WINDOW_CHOICES } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 import { type FontSize, type ResidueNumbering, FONT_SIZES } from '@/view/linear';
 import {
   describeTranscript,
@@ -151,7 +152,11 @@ function Choices<T extends string | number | null>({
     <Row label={label} note={note} tip={disabled ? disabledTip : undefined}>
       <SegmentedChoices
         label={label}
-        choices={choices}
+        choices={choices.map((choice) => ({
+          ...choice,
+          label: localizeLabel(choice.label),
+          ...(choice.title === undefined ? {} : { title: localizeLabel(choice.title) }),
+        }))}
         value={value}
         disabled={disabled}
         small
@@ -174,7 +179,7 @@ function FeatureTypes({ features }: { readonly features: readonly Feature[] }) {
   return (
     <>
       <p className="menu__group-label">
-        Feature types
+        {message('Feature types')}
         {hidden > 0 && <span className="menu__group-note"> · {hiddenTypesNote(hidden)}</span>}
       </p>
       {types.map((type) => {
@@ -186,7 +191,10 @@ function FeatureTypes({ features }: { readonly features: readonly Feature[] }) {
             role="menuitemcheckbox"
             aria-checked={on}
             className="menu__item"
-            data-tip={`Draw ${type} features in the map and the sequence view; the Features list keeps them`}
+            data-tip={message(
+              'Draw {0} features in the map and the sequence view; the Features list keeps them',
+              [type],
+            )}
             onClick={() => {
               analytics.trackOnce('view', 'format', 'feature-types');
               editorStore.setFeatureTypeHidden(type, on);
@@ -206,7 +214,7 @@ function FeatureTypes({ features }: { readonly features: readonly Feature[] }) {
             editorStore.setHiddenFeatureTypes([]);
           }}
         >
-          <span>Show all feature types</span>
+          <span>{message('Show all feature types')}</span>
         </button>
       )}
       <div className="menu__separator" role="separator" />
@@ -238,7 +246,7 @@ function TranscriptPicker({
   return (
     <>
       <p className="menu__group-label">
-        Transcripts
+        {message('Transcripts')}
         {picked.size > 0 && (
           <span className="menu__group-note"> · {transcriptPicksNote(picked.size)}</span>
         )}
@@ -252,14 +260,17 @@ function TranscriptPicker({
             tip={`Which of the ${String(mRNAs.length)} ${gene} transcripts the views draw, with the CDSs and peptides it can carry; the others stay in the document`}
           >
             <select
-              aria-label={`Transcript of ${gene}`}
+              aria-label={message('Transcript of {0}', [gene])}
               value={chosen === undefined ? 'all' : transcriptKey(chosen)}
               onChange={(e) => {
                 analytics.trackOnce('view', 'format', 'transcript');
                 editorStore.pickTranscript(gene, e.target.value === 'all' ? null : e.target.value);
               }}
             >
-              <option value="all">All {mRNAs.length}</option>
+              <option value="all">
+                {message('All') + ' '}
+                {mRNAs.length}
+              </option>
               {mRNAs.map((m) => (
                 <option key={m.id} value={transcriptKey(m)} title={describeTranscript(m)}>
                   {transcriptOptionLabel(m)}
@@ -278,7 +289,7 @@ function TranscriptPicker({
             editorStore.setTranscriptPicks(new Map());
           }}
         >
-          <span>Show all transcripts</span>
+          <span>{message('Show all transcripts')}</span>
         </button>
       )}
       <div className="menu__separator" role="separator" />
@@ -318,30 +329,32 @@ function ViewToggles() {
     readonly flip: () => void;
   }[] = [
     {
-      label: 'Complement',
+      label: localizeLabel('Complement'),
       on: showComplement,
       hint: complementKey,
-      tip: 'Show the complement strand',
+      tip: localizeLabel('Show the complement strand'),
       event: 'complement',
       flip: () => {
         editorStore.setShowComplement(!showComplement);
       },
     },
     {
-      label: 'Translations',
+      label: localizeLabel('Translations'),
       on: showTranslations,
       hint: translationsKey,
-      tip: 'Show amino acids under CDS features',
+      tip: localizeLabel('Show amino acids under CDS features'),
       event: 'translations',
       flip: () => {
         editorStore.setShowTranslations(!showTranslations);
       },
     },
     {
-      label: 'Cut sites',
+      label: localizeLabel('Cut sites'),
       on: showCutSites,
       hint: cutSitesKey,
-      tip: 'Show cut sites of the enzymes ticked in the Enzymes tab; hiding them keeps the ticks',
+      tip: localizeLabel(
+        'Show cut sites of the enzymes ticked in the Enzymes tab; hiding them keeps the ticks',
+      ),
       event: 'cut-sites',
       flip: () => {
         editorStore.setShowCutSites(!showCutSites);
@@ -350,7 +363,7 @@ function ViewToggles() {
   ];
   return (
     <>
-      <p className="menu__group-label">Show</p>
+      <p className="menu__group-label">{message('Show')}</p>
       {items.map((item) => (
         <button
           key={item.event}
@@ -460,14 +473,21 @@ export function FormatMenu({
       <button
         type="button"
         className="button"
-        aria-label="Format"
+        aria-label={message('Format')}
         aria-keyshortcuts={key}
-        data-tip={`How the sequence view draws: text size, bases per row, numbering, colours and tracks; which feature types and transcripts show; and the pane sizes (${key})${hiddenTypes > 0 ? `. ${hiddenTypesNote(hiddenTypes)}` : ''}${pickedGenes > 0 ? `. ${transcriptPicksNote(pickedGenes)}` : ''}`}
+        data-tip={message(
+          'How the sequence view draws: text size, bases per row, numbering, colours and tracks; which feature types and transcripts show; and the pane sizes ({0}){1}{2}',
+          [
+            key,
+            hiddenTypes > 0 ? `. ${hiddenTypesNote(hiddenTypes)}` : '',
+            pickedGenes > 0 ? `. ${transcriptPicksNote(pickedGenes)}` : '',
+          ],
+        )}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        <ToolbarContent icon="format">Format</ToolbarContent>
+        <ToolbarContent icon="format">{message('Format')}</ToolbarContent>
         {notes.map((note) => (
           <span key={note} className="menu__group-note toolbar__label">
             {' '}
@@ -477,11 +497,15 @@ export function FormatMenu({
         <span className="button__caret">▾</span>
       </button>
       {open && (
-        <div className="menu__list menu__list--settings" role="menu" aria-label="Format and layout">
+        <div
+          className="menu__list menu__list--settings"
+          role="menu"
+          aria-label={message('Format and layout')}
+        >
           {viewToggles && <ViewToggles />}
-          <p className="menu__group-label">Sequence view</p>
+          <p className="menu__group-label">{message('Sequence view')}</p>
           <Choices
-            label="Text size"
+            label={message('Text size')}
             choices={TEXT_SIZES}
             value={seqFontSize}
             onChange={(size) => {
@@ -490,7 +514,7 @@ export function FormatMenu({
             }}
           />
           <Choices
-            label="Bases per row"
+            label={message('Bases per row')}
             choices={ROW_CHOICES}
             value={customRow ? undefined : seqBasesPerRow}
             onChange={(bases) => {
@@ -500,18 +524,18 @@ export function FormatMenu({
           />
           <label
             className="menu__item menu__row menu__row--sub"
-            data-tip="Any whole number of bases, 10 to 1,000"
+            data-tip={message('Any whole number of bases, 10 to 1,000')}
           >
-            <span className="menu__row-label">Other</span>
+            <span className="menu__row-label">{message('Other')}</span>
             <span className="menu__row-control">
               <input
                 className="panel__number"
                 type="number"
                 min={10}
                 max={1000}
-                aria-label="Bases per row"
+                aria-label={message('Bases per row')}
                 value={rowDraft ?? (customRow ? String(seqBasesPerRow) : '')}
-                placeholder="bases"
+                placeholder={message('bases')}
                 onChange={(e) => {
                   setRowDraft(e.target.value);
                 }}
@@ -528,13 +552,13 @@ export function FormatMenu({
             role="menuitemcheckbox"
             aria-checked={numberComplement}
             className="menu__item"
-            data-tip="Repeat the row's position beside the complement strand"
+            data-tip={message("Repeat the row's position beside the complement strand")}
             onClick={() => {
               analytics.trackOnce('view', 'format', 'number-complement');
               editorStore.setNumberComplement(!numberComplement);
             }}
           >
-            <span>Number the complement</span>
+            <span>{message('Number the complement')}</span>
             <Tick on={numberComplement} />
           </button>
           <button
@@ -542,31 +566,31 @@ export function FormatMenu({
             role="menuitemcheckbox"
             aria-checked={colorBases}
             className="menu__item"
-            data-tip="Give A, C, G and T each their own colour"
+            data-tip={message('Give A, C, G and T each their own colour')}
             onClick={() => {
               analytics.trackOnce('view', 'format', 'color-bases');
               editorStore.setColorBases(!colorBases);
             }}
           >
-            <span>Colour the bases</span>
+            <span>{message('Colour the bases')}</span>
             <Tick on={colorBases} />
           </button>
           {colorBases && (
             <div
               className="menu__item menu__row menu__row--sub menu__row--swatches"
               role="group"
-              aria-label="Base colours"
+              aria-label={message('Base colours')}
             >
               {(['a', 'c', 'g', 't'] as const).map((base) => (
                 <label
                   key={base}
                   className="menu__swatch"
-                  data-tip={`The colour of ${base.toUpperCase()}`}
+                  data-tip={message('The colour of {0}', [base.toUpperCase()])}
                 >
                   {base.toUpperCase()}
                   <input
                     type="color"
-                    aria-label={`Colour of ${base.toUpperCase()}`}
+                    aria-label={message('Colour of {0}', [base.toUpperCase()])}
                     value={shownColors()[base]}
                     onChange={(e) => {
                       analytics.trackOnce('view', 'format', 'base-colours');
@@ -579,17 +603,19 @@ export function FormatMenu({
                 type="button"
                 className="button button--quiet button--small"
                 disabled={baseColors === null}
-                data-tip="Back to the theme's colours, which differ between light and dark"
+                data-tip={message(
+                  "Back to the theme's colours, which differ between light and dark",
+                )}
                 onClick={() => {
                   editorStore.setBaseColors(null);
                 }}
               >
-                Reset
+                {message('Reset')}
               </button>
             </div>
           )}
           <div className="menu__separator" role="separator" />
-          <p className="menu__group-label">Tracks</p>
+          <p className="menu__group-label">{message('Tracks')}</p>
           <button
             type="button"
             role="menuitemcheckbox"
@@ -599,25 +625,25 @@ export function FormatMenu({
             disabled={isProtein}
             data-tip={
               isProtein
-                ? 'GC content is a property of DNA'
-                : `A GC content track under the strands and inside the map (${gcKey})`
+                ? message('GC content is a property of DNA')
+                : message('A GC content track under the strands and inside the map ({0})', [gcKey])
             }
             onClick={() => {
               analytics.trackOnce('view', 'format', 'gc');
               editorStore.setShowGc(!showGc);
             }}
           >
-            <span>GC content track</span>
+            <span>{message('GC content track')}</span>
             <Tick on={showGc} hint={gcKey} />
           </button>
           {showGc && !isProtein && (
             <Row
-              label="Window"
+              label={message('Window')}
               sub
               tip="Bases the GC fraction is averaged over; automatic is 50 on the sequence and about 1 % of its length on the map"
             >
               <select
-                aria-label="GC window"
+                aria-label={message('GC window')}
                 value={gcWindow === null ? 'auto' : String(gcWindow)}
                 onChange={(e) => {
                   analytics.trackOnce('view', 'format', 'gc-window');
@@ -626,7 +652,7 @@ export function FormatMenu({
                   );
                 }}
               >
-                <option value="auto">Automatic</option>
+                <option value="auto">{message('Automatic')}</option>
                 {GC_WINDOW_CHOICES.map((w) => (
                   <option key={w} value={w}>
                     {w} bp
@@ -636,7 +662,7 @@ export function FormatMenu({
             </Row>
           )}
           <Choices
-            label="Translations"
+            label={message('Translations')}
             note={isProtein ? 'for CDS translations' : undefined}
             choices={TRANSLATION_SCOPES}
             value={translationScope}
@@ -649,7 +675,7 @@ export function FormatMenu({
             }}
           />
           <Choices
-            label="Residue numbers"
+            label={message('Residue numbers')}
             note={isProtein ? 'for CDS translations' : undefined}
             choices={RESIDUE_NUMBERINGS}
             value={residueNumbering}
@@ -662,7 +688,7 @@ export function FormatMenu({
             }}
           />
           <Choices
-            label="Trace"
+            label={message('Trace')}
             note={hasTrace ? undefined : 'for AB1 reads'}
             choices={TRACE_SIZES}
             value={traceSize}
@@ -681,24 +707,26 @@ export function FormatMenu({
             type="button"
             role="menuitem"
             className="menu__item"
-            data-tip="Put the map, the sequence and the sidebar back to the sizes they started at"
+            data-tip={message(
+              'Put the map, the sequence and the sidebar back to the sizes they started at',
+            )}
             onClick={() => {
               editorStore.resetLayout();
             }}
           >
-            <span>Reset the layout</span>
+            <span>{message('Reset the layout')}</span>
           </button>
           <button
             type="button"
             role="menuitem"
             className="menu__item"
-            data-tip="See every shortcut, and put an action on another key (#79)"
+            data-tip={message('See every shortcut, and put an action on another key (#79)')}
             onClick={() => {
               toggle();
               editorStore.showKeysDialog(true);
             }}
           >
-            <span>Keyboard shortcuts…</span>
+            <span>{message('Keyboard shortcuts…')}</span>
           </button>
         </div>
       )}

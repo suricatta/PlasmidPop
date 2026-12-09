@@ -1,3 +1,5 @@
+import { message } from '@/i18n/messages';
+
 /** One zoom step of the toolbar buttons and of a double-click, shared by the circular map and the diff map. */
 export const MAP_ZOOM_STEP = 1.6;
 
@@ -14,12 +16,14 @@ interface Props {
 export function MapZoomControls({ zoom, maxZoom, onZoomBy, onFit, zoomToSelection }: Props) {
   const zoomed = zoom > 1;
   return (
-    <div className="map-view__controls" role="toolbar" aria-label="Map zoom">
+    <div className="map-view__controls" role="toolbar" aria-label={message('Map zoom')}>
       <button
         type="button"
         className="button map-view__control"
-        data-tip="Zoom in (mouse wheel or pinch also zooms; double-click a feature to fit it)"
-        aria-label="Zoom in"
+        data-tip={message(
+          'Zoom in (mouse wheel or pinch also zooms; double-click a feature to fit it)',
+        )}
+        aria-label={message('Zoom in')}
         disabled={zoom >= maxZoom}
         onClick={() => {
           onZoomBy(MAP_ZOOM_STEP);
@@ -30,8 +34,8 @@ export function MapZoomControls({ zoom, maxZoom, onZoomBy, onFit, zoomToSelectio
       <button
         type="button"
         className="button map-view__control"
-        data-tip="Zoom out"
-        aria-label="Zoom out"
+        data-tip={message('Zoom out')}
+        aria-label={message('Zoom out')}
         disabled={!zoomed}
         onClick={() => {
           onZoomBy(1 / MAP_ZOOM_STEP);
@@ -43,23 +47,23 @@ export function MapZoomControls({ zoom, maxZoom, onZoomBy, onFit, zoomToSelectio
         <button
           type="button"
           className="button map-view__control"
-          data-tip="Zoom to the selected bases"
-          aria-label="Zoom to selection"
+          data-tip={message('Zoom to the selected bases')}
+          aria-label={message('Zoom to selection')}
           disabled={zoomToSelection.disabled}
           onClick={zoomToSelection.onClick}
         >
-          Sel
+          {message('Sel')}
         </button>
       )}
       <button
         type="button"
         className="button map-view__control"
-        data-tip="Show the whole map"
-        aria-label="Show the whole map"
+        data-tip={message('Show the whole map')}
+        aria-label={message('Show the whole map')}
         disabled={!zoomed}
         onClick={onFit}
       >
-        Fit
+        {message('Fit')}
       </button>
       {zoomed && (
         <span className="map-view__zoom" aria-live="polite">

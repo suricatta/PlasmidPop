@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 import { useMenu } from './useMenu';
@@ -49,13 +51,17 @@ export function HistoryMenu() {
   if (front === 'bench') {
     return (
       <div className="menu history">
-        <div className="segmented" role="group" aria-label="History">
+        <div className="segmented" role="group" aria-label={message('History')}>
           <button
             type="button"
             className="segmented__button"
-            aria-label="Undo"
+            aria-label={message('Undo')}
             disabled={shelfUndo === null}
-            data-tip={shelfUndo === null ? 'Undo (Ctrl+Z)' : `Undo ${shelfUndo} (Ctrl+Z)`}
+            data-tip={
+              shelfUndo === null
+                ? message('Undo (Ctrl+Z)')
+                : message('Undo {0} (Ctrl+Z)', [shelfUndo])
+            }
             onClick={() => {
               editorStore.undoShelf();
             }}
@@ -65,10 +71,12 @@ export function HistoryMenu() {
           <button
             type="button"
             className="segmented__button"
-            aria-label="Redo"
+            aria-label={message('Redo')}
             disabled={shelfRedo === null}
             data-tip={
-              shelfRedo === null ? 'Redo (Ctrl+Shift+Z)' : `Redo ${shelfRedo} (Ctrl+Shift+Z)`
+              shelfRedo === null
+                ? message('Redo (Ctrl+Shift+Z)')
+                : message('Redo {0} (Ctrl+Shift+Z)', [shelfRedo])
             }
             onClick={() => {
               editorStore.redoShelf();
@@ -83,16 +91,16 @@ export function HistoryMenu() {
 
   return (
     <div className="menu history" ref={ref}>
-      <div className="segmented" role="group" aria-label="History">
+      <div className="segmented" role="group" aria-label={message('History')}>
         <button
           type="button"
           className="segmented__button"
-          aria-label="Undo"
+          aria-label={message('Undo')}
           disabled={history?.canUndo !== true}
           data-tip={
             history?.undoLabel === undefined
-              ? 'Undo (Ctrl+Z)'
-              : `Undo ${history.undoLabel} (Ctrl+Z)`
+              ? message('Undo (Ctrl+Z)')
+              : message('Undo {0} (Ctrl+Z)', [history.undoLabel])
           }
           onClick={() => {
             editorStore.undo();
@@ -103,12 +111,12 @@ export function HistoryMenu() {
         <button
           type="button"
           className="segmented__button"
-          aria-label="Redo"
+          aria-label={message('Redo')}
           disabled={history?.canRedo !== true}
           data-tip={
             history?.redoLabel === undefined
-              ? 'Redo (Ctrl+Shift+Z)'
-              : `Redo ${history.redoLabel} (Ctrl+Shift+Z)`
+              ? message('Redo (Ctrl+Shift+Z)')
+              : message('Redo {0} (Ctrl+Shift+Z)', [history.redoLabel])
           }
           onClick={() => {
             editorStore.redo();
@@ -119,8 +127,8 @@ export function HistoryMenu() {
         <button
           type="button"
           className="segmented__button segmented__button--caret"
-          aria-label="History"
-          data-tip="Show the list of changes"
+          aria-label={message('History')}
+          data-tip={message('Show the list of changes')}
           aria-haspopup="menu"
           aria-expanded={open}
           disabled={history === null || labels.length === 0}
@@ -130,7 +138,7 @@ export function HistoryMenu() {
         </button>
       </div>
       {open && (
-        <div className="menu__list history__list" role="menu" aria-label="Changes">
+        <div className="menu__list history__list" role="menu" aria-label={message('Changes')}>
           {entries.map((entry) => {
             const current = entry.position === position;
             const undone = entry.position > position;
@@ -146,12 +154,12 @@ export function HistoryMenu() {
                 }`}
                 data-tip={
                   current
-                    ? 'Current state'
+                    ? message('Current state')
                     : undone
-                      ? `Redo up to this change`
+                      ? message('Redo up to this change')
                       : entry.position === 0
-                        ? 'Undo everything'
-                        : 'Undo back to this change'
+                        ? message('Undo everything')
+                        : message('Undo back to this change')
                 }
                 onClick={() => {
                   close();

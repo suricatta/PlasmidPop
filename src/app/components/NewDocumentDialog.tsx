@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 
@@ -57,11 +59,11 @@ function NewDocumentForm() {
         }}
       >
         <h2 id="new-document-title" className="dialog__title">
-          New sequence
+          {message('New sequence')}
         </h2>
         <div className="dialog__body new-document">
           <label className="panel__field new-document__name">
-            <span>Name</span>
+            <span>{message('Name')}</span>
             <input
               ref={nameRef}
               className="panel__search"
@@ -72,7 +74,7 @@ function NewDocumentForm() {
               }}
             />
           </label>
-          <div className="segmented" role="group" aria-label="Kind of sequence">
+          <div className="segmented" role="group" aria-label={message('Kind of sequence')}>
             {(['linear', 'circular', 'protein'] as const).map((t) => (
               <button
                 key={t}
@@ -83,7 +85,11 @@ function NewDocumentForm() {
                   setTopology(t);
                 }}
               >
-                {t === 'linear' ? 'Linear' : t === 'circular' ? 'Circular' : 'Protein'}
+                {t === 'linear'
+                  ? message('Linear')
+                  : t === 'circular'
+                    ? message('Circular')
+                    : message('Protein')}
               </button>
             ))}
           </div>
@@ -96,10 +102,10 @@ function NewDocumentForm() {
               editorStore.dismissNewDocument();
             }}
           >
-            Cancel
+            {message('Cancel')}
           </button>
           <button type="submit" className="button button--primary">
-            Create
+            {message('Create')}
           </button>
         </div>
       </form>

@@ -19,6 +19,7 @@ import {
   isAbort,
   searchGenes,
 } from '@/io';
+import { message } from '@/i18n/messages';
 
 import {
   type NcbiFetched,
@@ -418,7 +419,7 @@ export function NcbiSearch({
       }}
     >
       <div className="dialog__body ncbi-open">
-        <div className="segmented ncbi-open__modes" role="group" aria-label="Look up by">
+        <div className="segmented ncbi-open__modes" role="group" aria-label={message('Look up by')}>
           <button
             type="button"
             className={segmentedClass(mode === 'gene')}
@@ -429,7 +430,7 @@ export function NcbiSearch({
               setError(null);
             }}
           >
-            Gene
+            {message('Gene')}
           </button>
           <button
             type="button"
@@ -441,7 +442,7 @@ export function NcbiSearch({
               setError(null);
             }}
           >
-            Accession
+            {message('Accession')}
           </button>
         </div>
 
@@ -454,7 +455,7 @@ export function NcbiSearch({
             aria-hidden={mode !== 'accession'}
           >
             <label className="panel__field ncbi-open__field">
-              <span>Accession</span>
+              <span>{message('Accession')}</span>
               <input
                 ref={inputRef}
                 className="panel__search"
@@ -473,16 +474,15 @@ export function NcbiSearch({
               />
             </label>
             <p id={mode === 'accession' ? 'ncbi-privacy' : undefined} className="ncbi-open__hint">
-              One accession or several, nucleotide or protein, separated by spaces or commas; each
-              opens in a tab of its own. A range, NC_000017.11:7668421-7687490, opens that stretch
-              with the flanks below. Only the accession numbers (and the range) are sent, to NCBI
-              (eutils.ncbi.nlm.nih.gov), and nothing else leaves your browser.
+              {message(
+                'One accession or several, nucleotide or protein, separated by spaces or commas; each opens in a tab of its own. A range, NC_000017.11:7668421-7687490, opens that stretch with the flanks below. Only the accession numbers (and the range) are sent, to NCBI (eutils.ncbi.nlm.nih.gov), and nothing else leaves your browser.',
+              )}
             </p>
           </div>
           <div className="ncbi-open__pane" inert={mode !== 'gene'} aria-hidden={mode !== 'gene'}>
             <div className="ncbi-open__gene">
               <label className="panel__field ncbi-open__field ncbi-open__combo">
-                <span>Gene</span>
+                <span>{message('Gene')}</span>
                 <input
                   ref={geneRef}
                   className="panel__search"
@@ -520,7 +520,7 @@ export function NcbiSearch({
                     id="ncbi-gene-list"
                     className="ncbi-open__list"
                     role="listbox"
-                    aria-label="Matching genes"
+                    aria-label={message('Matching genes')}
                   >
                     {hits.map((hit, i) => (
                       <li
@@ -546,27 +546,27 @@ export function NcbiSearch({
                         </span>
                         <span className="ncbi-open__option-meta">
                           {hit.organism}
-                          {hit.chromosome !== '' && `, chromosome ${hit.chromosome}`} ·{' '}
-                          {placement(hit)}
+                          {hit.chromosome !== '' &&
+                            message(', chromosome {0}', [hit.chromosome])} · {placement(hit)}
                         </span>
                       </li>
                     ))}
                     {hits.length === 0 && (
                       <li className="ncbi-open__option ncbi-open__option-meta" aria-disabled="true">
-                        No matching gene.
+                        {message('No matching gene.')}
                       </li>
                     )}
                     {suggestions.count > hits.length && (
                       <li className="ncbi-open__option ncbi-open__option-meta" aria-disabled="true">
-                        {(suggestions.count - hits.length).toLocaleString('en-US')} more; type more
-                        of the name.
+                        {(suggestions.count - hits.length).toLocaleString('en-US')}
+                        {' ' + message('more; type more of the name.')}
                       </li>
                     )}
                   </ul>
                 )}
               </label>
               <label className="panel__field ncbi-open__field">
-                <span>Organism</span>
+                <span>{message('Organism')}</span>
                 <select
                   className="panel__select"
                   value={organism}
@@ -582,19 +582,19 @@ export function NcbiSearch({
                       {o.label}
                     </option>
                   ))}
-                  <option value={OTHER}>Other…</option>
-                  <option value="">Any organism</option>
+                  <option value={OTHER}>{message('Other…')}</option>
+                  <option value="">{message('Any organism')}</option>
                 </select>
               </label>
               {organism === OTHER && (
                 <label className="panel__field ncbi-open__field">
-                  <span>Taxon</span>
+                  <span>{message('Taxon')}</span>
                   <input
                     className="panel__search"
                     type="text"
                     value={otherOrganism}
                     disabled={busy}
-                    placeholder="Name or taxonomy id, e.g. Xenopus laevis or 8355"
+                    placeholder={message('Name or taxonomy id, e.g. Xenopus laevis or 8355')}
                     spellCheck={false}
                     autoComplete="off"
                     onChange={(e) => {
@@ -605,7 +605,7 @@ export function NcbiSearch({
                   />
                 </label>
               )}
-              {searching && <span className="ncbi-open__searching">Looking up…</span>}
+              {searching && <span className="ncbi-open__searching">{message('Looking up…')}</span>}
               {lookupError !== null && !searching && (
                 <span className="ncbi-open__searching">{lookupError}</span>
               )}
@@ -622,7 +622,7 @@ export function NcbiSearch({
                     setFromChromosome(e.target.checked);
                   }}
                 />
-                Use the chromosome record (all transcripts)
+                {message('Use the chromosome record (all transcripts)')}
               </label>
               <p id="ncbi-record-hint" className="ncbi-open__hint">
                 A gene with a RefSeqGene record is otherwise cut from it, which carries only its
@@ -642,7 +642,7 @@ export function NcbiSearch({
 
         <div className="ncbi-open__flanks">
           <label className="panel__field ncbi-open__field ncbi-open__flank">
-            <span>Upstream</span>
+            <span>{message('Upstream')}</span>
             <span className="unit-input">
               <input
                 className="unit-input__field"
@@ -662,7 +662,7 @@ export function NcbiSearch({
             </span>
           </label>
           <label className="panel__field ncbi-open__field ncbi-open__flank">
-            <span>Downstream</span>
+            <span>{message('Downstream')}</span>
             <span className="unit-input">
               <input
                 className="unit-input__field"
@@ -685,21 +685,23 @@ export function NcbiSearch({
             type="button"
             className="button button--small ncbi-open__preset"
             disabled={busy}
-            data-tip={`${FLANK_PRESET_BP.toLocaleString('en-US')} bp on each side`}
+            data-tip={message('{0} bp on each side', [FLANK_PRESET_BP.toLocaleString('en-US')])}
             onClick={() => {
               setUpstream(FLANK_PRESET_BP.toString());
               setDownstream(FLANK_PRESET_BP.toString());
               setError(null);
             }}
           >
-            1 kb each side
+            {message('1 kb each side')}
           </button>
           <label
             className="toggle ncbi-open__strand"
             data-tip={
               mode === 'gene'
-                ? 'A reverse-strand gene is reverse-complemented so it reads 5′ to 3′; a forward-strand gene is left as it is.'
-                : 'Opens the other strand of the range.'
+                ? message(
+                    'A reverse-strand gene is reverse-complemented so it reads 5′ to 3′; a forward-strand gene is left as it is.',
+                  )
+                : message('Opens the other strand of the range.')
             }
           >
             <input
@@ -710,12 +712,15 @@ export function NcbiSearch({
                 setReverseComplement(e.target.checked);
               }}
             />
-            {mode === 'gene' ? 'Read a reverse-strand gene 5′→3′' : 'Reverse-complement'}
+            {mode === 'gene'
+              ? message('Read a reverse-strand gene 5′→3′')
+              : message('Reverse-complement')}
           </label>
         </div>
         {busy && (
           <p className="ncbi-open__status" role="status">
-            Fetching from NCBI… {received > 0 ? formatBytes(received) : ''}
+            {message('Fetching from NCBI…') + ' '}
+            {received > 0 ? formatBytes(received) : ''}
           </p>
         )}
         {error !== null && (
@@ -726,7 +731,7 @@ export function NcbiSearch({
       </div>
       <div className="dialog__actions">
         <button type="button" className="button" onClick={cancel}>
-          Cancel
+          {message('Cancel')}
         </button>
         <button type="submit" className="button button--primary" disabled={busy}>
           {submitLabel}

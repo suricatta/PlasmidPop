@@ -869,6 +869,11 @@ except as a file you download, or as the two primers of a pair you send to
 Primer-BLAST (below). It is the same list whichever document is open. On a
 phone the table scrolls sideways.
 
+Click a primer name to select its first matching site on the current document,
+scroll the sequence there, and highlight the same range on the map. This turns
+on **Find in** if needed. Click a specific site in the results to jump to another
+match. A primer with no match leaves the current selection unchanged.
+
 ### Adding primers
 
 - **Add primers ▸ One primer**: a name, the bases (5′ to 3′, IUPAC codes

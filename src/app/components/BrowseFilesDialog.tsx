@@ -33,6 +33,7 @@ import {
   toggleUntaggedInFilter,
   unkeptIds,
 } from '@/storage';
+import { message } from '@/i18n/messages';
 
 import { InlineRename } from './InlineRename';
 import { type RowActions, StoredList } from './StoredRow';
@@ -68,6 +69,7 @@ interface Props {
   readonly tagActions: TagActions;
   readonly selectionActions: SelectionActions;
   readonly onClose: () => void;
+  readonly loading: boolean;
 }
 
 /** The Add tag… menu's values: a tag is `tag:` and its name, so no name can be mistaken for New tag…. */
@@ -113,6 +115,7 @@ export function BrowseFilesDialog({
   tagActions,
   selectionActions,
   onClose,
+  loading,
 }: Props) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('updated');
@@ -129,7 +132,14 @@ export function BrowseFilesDialog({
   const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
+    const previous = document.activeElement;
     searchRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, []);
+
+  useEffect(() => {
     // A name being edited has its own Escape; only one outside a text field closes.
     const esc = (e: KeyboardEvent): void => {
       if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) onClose();
@@ -233,15 +243,15 @@ export function BrowseFilesDialog({
         aria-labelledby="browse-title"
       >
         <h2 id="browse-title" className="dialog__title">
-          All files
+          {message('All files')}
         </h2>
         <div className="browse__controls">
           <input
             ref={searchRef}
             className="panel__search"
             type="search"
-            aria-label="Search by name or file name"
-            placeholder="Search by name or file name"
+            aria-label={message('Search by name or file name')}
+            placeholder={message('Search by name or file name')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -252,7 +262,7 @@ export function BrowseFilesDialog({
             }}
           />
           <label className="browse__sort">
-            <span>Sort by</span>
+            <span>{message('Sort by')}</span>
             <select
               className="panel__select"
               value={sort}
@@ -272,28 +282,39 @@ export function BrowseFilesDialog({
             className="button button--small browse__filter-toggle"
             aria-expanded={filtersOpen}
             aria-controls="browse-filters"
-            data-tip="Narrow the list by molecule, topology, last update or made-from family"
+            data-tip={message(
+              'Narrow the list by molecule, topology, last update or made-from family',
+            )}
             onClick={() => {
               setFiltersOpen(!filtersOpen);
             }}
           >
-            {filterCount > 0 ? `Filters (${filterCount.toString()})` : 'Filters'}
+            {filterCount > 0
+              ? message('Filters ({0})', [filterCount.toString()])
+              : message('Filters')}
           </button>
           {narrowed && (
             <button
               type="button"
               className="button button--quiet button--small browse__clear"
-              data-tip="Show every document again: clears the search, the filters and the tags chosen"
+              data-tip={message(
+                'Show every document again: clears the search, the filters and the tags chosen',
+              )}
               onClick={clearFilters}
             >
-              Clear filters
+              {message('Clear filters')}
             </button>
           )}
         </div>
         {filtersOpen && (
-          <div id="browse-filters" className="browse__filters" role="group" aria-label="Filters">
+          <div
+            id="browse-filters"
+            className="browse__filters"
+            role="group"
+            aria-label={message('Filters')}
+          >
             <label className="browse__filter">
-              <span>Molecule</span>
+              <span>{message('Molecule')}</span>
               <select
                 className="panel__select"
                 value={active.molecule}
@@ -311,7 +332,7 @@ export function BrowseFilesDialog({
               </select>
             </label>
             <label className="browse__filter">
-              <span>Topology</span>
+              <span>{message('Topology')}</span>
               <select
                 className="panel__select"
                 value={active.topology}
@@ -330,9 +351,9 @@ export function BrowseFilesDialog({
             </label>
             <label
               className="browse__filter"
-              data-tip="Storage keeps when a document last changed, not when it was made"
+              data-tip={message('Storage keeps when a document last changed, not when it was made')}
             >
-              <span>Last updated</span>
+              <span>{message('Last updated')}</span>
               <select
                 className="panel__select"
                 value={active.updated}
@@ -352,9 +373,9 @@ export function BrowseFilesDialog({
             {families.length > 0 && (
               <label
                 className="browse__filter"
-                data-tip="The documents made from one parent, kept and unkept"
+                data-tip={message('The documents made from one parent, kept and unkept')}
               >
-                <span>Made from</span>
+                <span>{message('Made from')}</span>
                 <select
                   className="panel__select"
                   value={active.family ?? FAMILY_ANY}
@@ -362,7 +383,7 @@ export function BrowseFilesDialog({
                     setFilter({ family: e.target.value === FAMILY_ANY ? null : e.target.value });
                   }}
                 >
-                  <option value={FAMILY_ANY}>Any parent</option>
+                  <option value={FAMILY_ANY}>{message('Any parent')}</option>
                   {families.map((f) => (
                     <option key={f.parentChecksum} value={f.parentChecksum}>
                       {f.parentName} ({f.count})
@@ -374,7 +395,7 @@ export function BrowseFilesDialog({
           </div>
         )}
         {(tags.length > 0 || filter.kind !== 'all') && (
-          <div className="browse__tags" role="group" aria-label="Tags">
+          <div className="browse__tags" role="group" aria-label={message('Tags')}>
             <button
               type="button"
               className="button button--small button--toggle features__chip"
@@ -383,7 +404,7 @@ export function BrowseFilesDialog({
                 look(ALL_FILES);
               }}
             >
-              <span className="features__chip-type">All</span>
+              <span className="features__chip-type">{message('All')}</span>
               <span className="features__chip-count">{documents.length.toLocaleString()}</span>
             </button>
             <button
@@ -394,7 +415,7 @@ export function BrowseFilesDialog({
                 look(toggleUntaggedInFilter(filter));
               }}
             >
-              <span className="features__chip-type">Untagged</span>
+              <span className="features__chip-type">{message('Untagged')}</span>
               <span className="features__chip-count">{untagged.toLocaleString()}</span>
             </button>
             {tags.map((t) => (
@@ -403,7 +424,9 @@ export function BrowseFilesDialog({
                 type="button"
                 className="button button--small button--toggle features__chip"
                 aria-pressed={filter.kind === 'tags' && hasTag(filter.names, t.name)}
-                data-tip="Show the documents with this tag; choose several to show those with all of them"
+                data-tip={message(
+                  'Show the documents with this tag; choose several to show those with all of them',
+                )}
                 onClick={() => {
                   look(toggleTagInFilter(filter, t.name));
                 }}
@@ -419,7 +442,7 @@ export function BrowseFilesDialog({
             {renamingTag ? (
               <InlineRename
                 value={filter.names[0]}
-                label="Tag name"
+                label={message('Tag name')}
                 className="recent__rename browse__tag-name"
                 onCommit={(to) => {
                   const from = filter.names[0] ?? '';
@@ -435,7 +458,10 @@ export function BrowseFilesDialog({
               />
             ) : (
               <>
-                <span className="browse__tag-title">Tag {filter.names[0]}</span>
+                <span className="browse__tag-title">
+                  {message('Tag') + ' '}
+                  {filter.names[0]}
+                </span>
                 <button
                   type="button"
                   className="button button--quiet button--small"
@@ -444,7 +470,7 @@ export function BrowseFilesDialog({
                     setRenamingTag(true);
                   }}
                 >
-                  Rename tag
+                  {message('Rename tag')}
                 </button>
                 <button
                   type="button"
@@ -459,7 +485,7 @@ export function BrowseFilesDialog({
                     look(ALL_FILES);
                   }}
                 >
-                  Delete tag
+                  {message('Delete tag')}
                 </button>
               </>
             )}
@@ -468,11 +494,14 @@ export function BrowseFilesDialog({
         <p className="recent__note" role="status">
           {!narrowed
             ? count(documents.length)
-            : `${count(shown.length)} of ${documents.length.toLocaleString()}`}
+            : message('{0} of {1}', [count(shown.length), documents.length.toLocaleString()])}
           {chosen.length > 0 &&
-            `, ${chosen.length.toLocaleString()} of ${shown.length.toLocaleString()} selected`}
+            message(', {0} of {1} selected', [
+              chosen.length.toLocaleString(),
+              shown.length.toLocaleString(),
+            ])}
         </p>
-        <div className="browse__select" role="group" aria-label="Select">
+        <div className="browse__select" role="group" aria-label={message('Select')}>
           <button
             type="button"
             className="button button--quiet button--small"
@@ -482,7 +511,7 @@ export function BrowseFilesDialog({
             }}
             disabled={shown.length === 0}
           >
-            {allShown ? 'Clear selection' : 'Select all shown'}
+            {allShown ? message('Clear selection') : message('Select all shown')}
           </button>
           <button
             type="button"
@@ -493,7 +522,7 @@ export function BrowseFilesDialog({
               setSelected(invertWithin(order, selected));
             }}
           >
-            Invert selection
+            {message('Invert selection')}
           </button>
           <button
             type="button"
@@ -504,7 +533,7 @@ export function BrowseFilesDialog({
               addAll(unkept);
             }}
           >
-            Select unkept
+            {message('Select unkept')}
           </button>
           <button
             type="button"
@@ -515,13 +544,21 @@ export function BrowseFilesDialog({
               addAll(stale);
             }}
           >
-            Select not updated in {STALE_DAYS} days
+            {message('Select not updated in') + ' '}
+            {STALE_DAYS}
+            {' ' + message('days')}
           </button>
         </div>
         <div className="browse__list">
-          {shown.length === 0 ? (
+          {loading ? (
+            <p className="recent__note" role="status">
+              {message('Loading stored files…')}
+            </p>
+          ) : shown.length === 0 ? (
             <p className="recent__note">
-              {documents.length === 0 ? 'Nothing is stored.' : 'No document matches.'}
+              {documents.length === 0
+                ? message('Nothing is stored.')
+                : message('No document matches.')}
             </p>
           ) : (
             <StoredList
@@ -559,13 +596,13 @@ export function BrowseFilesDialog({
               );
             }}
           >
-            Keep selected
+            {message('Keep selected')}
           </button>
           {namingTag ? (
             <InlineRename
               value=""
-              label="New tag name"
-              placeholder="Tag name"
+              label={message('New tag name')}
+              placeholder={message('Tag name')}
               className="recent__rename browse__new-tag"
               onCommit={(name) => {
                 const to = resolveTagName(tagNames, name);
@@ -578,7 +615,7 @@ export function BrowseFilesDialog({
           ) : (
             <select
               className="panel__select browse__tag-menu"
-              aria-label="Add tag…"
+              aria-label={message('Add tag…')}
               disabled={chosen.length === 0}
               value=""
               onChange={(e) => {
@@ -590,19 +627,19 @@ export function BrowseFilesDialog({
               }}
             >
               <option value="" disabled>
-                Add tag…
+                {message('Add tag…')}
               </option>
               {tagNames.map((name) => (
                 <option key={name} value={`${TAG_PREFIX}${name}`}>
                   {name}
                 </option>
               ))}
-              <option value={TAG_NEW}>New tag…</option>
+              <option value={TAG_NEW}>{message('New tag…')}</option>
             </select>
           )}
           <select
             className="panel__select browse__tag-menu"
-            aria-label="Remove tag…"
+            aria-label={message('Remove tag…')}
             disabled={chosenTags.length === 0}
             value=""
             onChange={(e) => {
@@ -612,7 +649,7 @@ export function BrowseFilesDialog({
             }}
           >
             <option value="" disabled>
-              Remove tag…
+              {message('Remove tag…')}
             </option>
             {chosenTags.map((t) => (
               <option key={t.name} value={`${TAG_PREFIX}${t.name}`}>
@@ -624,12 +661,12 @@ export function BrowseFilesDialog({
             type="button"
             className="button"
             disabled={chosen.length === 0}
-            data-tip="Download the selected documents as one ZIP of GenBank files"
+            data-tip={message('Download the selected documents as one ZIP of GenBank files')}
             onClick={() => {
               selectionActions.onDownloadZip(chosen);
             }}
           >
-            Download as ZIP
+            {message('Download as ZIP')}
           </button>
           <button
             type="button"
@@ -638,15 +675,15 @@ export function BrowseFilesDialog({
             data-tip={
               left > 0
                 ? `Opens the first ${MAX_OPEN_AT_ONCE.toString()} of the ${chosen.length.toLocaleString()} selected, in the order shown; narrow the selection to open others`
-                : 'Open the selected documents, each in a tab'
+                : message('Open the selected documents, each in a tab')
             }
             onClick={() => {
               selectionActions.onOpenMany(toOpen);
             }}
           >
             {left > 0
-              ? `Open first ${MAX_OPEN_AT_ONCE.toString()} in tabs`
-              : 'Open selected in tabs'}
+              ? message('Open first {0} in tabs', [MAX_OPEN_AT_ONCE.toString()])
+              : message('Open selected in tabs')}
           </button>
           <button
             type="button"
@@ -657,10 +694,10 @@ export function BrowseFilesDialog({
               setSelected(new Set());
             }}
           >
-            Remove selected
+            {message('Remove selected')}
           </button>
           <button type="button" className="button button--primary" onClick={onClose}>
-            Close
+            {message('Close')}
           </button>
         </div>
       </div>

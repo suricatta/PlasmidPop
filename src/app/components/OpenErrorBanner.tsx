@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { copyText } from '../clipboard';
 import { openGuide } from '../help/openGuide';
 import {
@@ -48,28 +50,30 @@ export function OpenErrorBanner({ address = REPORT_ADDRESS }: Props) {
           openGuide('02-files#formats');
         }}
       >
-        Supported formats
+        {message('Supported formats')}
       </button>
       {canMailReport(address) && (
         <a className="open-error__link" href={mailtoUrl(address, report)}>
-          Report this problem
+          {message('Report this problem')}
         </a>
       )}
       <button
         type="button"
         className="open-error__link"
-        data-tip="Copies a short report with no file name or file content, to paste into an email"
+        data-tip={message(
+          'Copies a short report with no file name or file content, to paste into an email',
+        )}
         onClick={() => {
           copyText(report.body);
           setCopiedBody(report.body);
         }}
       >
-        {copiedBody === report.body ? 'Copied' : 'Copy report'}
+        {copiedBody === report.body ? message('Copied') : message('Copy report')}
       </button>
       <button
         type="button"
         className="open-error__dismiss"
-        aria-label="Dismiss"
+        aria-label={message('Dismiss')}
         onClick={() => {
           editorStore.dismissOpenError();
         }}

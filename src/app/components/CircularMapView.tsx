@@ -39,15 +39,17 @@ import {
   hiddenLabelsTip,
   renderCircularMap,
   ringTargetAt,
+  selectionSweep,
   zoomAround,
 } from '@/view/circular';
-import { groupFeatures, groupTip } from '@/view/featureGroups';
+import { featureForHit, groupFeatures, groupTip } from '@/view/featureGroups';
 import { planTranscripts, showTranscripts } from '@/view/transcriptPick';
 import { assignLanes } from '@/view/linear';
 import { NO_OVERLAY, overlayAt, overlayLanes } from '@/view/overlay';
 import { drawableFeatures } from '@/view/visibleFeatures';
 
 import { selectionBetween } from '../editing';
+import { CanvasContextMenu, type CanvasMenuTarget } from './AnnotationContextMenu';
 import { readCircularTheme } from './circularTheme';
 import { MAP_ZOOM_STEP, MapZoomControls } from './MapZoomControls';
 import { selectChange, useEditDiff } from '../state/editDiff';
@@ -145,7 +147,12 @@ export function CircularMapView({ doc }: Props) {
     hiddenFeatureTypes,
     expandedFeatureGroups,
     transcriptPicks,
+    phoneLayout,
   } = useEditorState();
+  const [contextMenu, setContextMenu] = useState<CanvasMenuTarget | null>(null);
+  const closeContextMenu = useCallback(() => {
+    setContextMenu(null);
+  }, []);
   const gcOn = showGc && hasTool(doc, 'gc');
   const gcWindowBases = gcWindowFor(gcWindow, doc.length, true);
   const gcValues = useGcProfile(doc, gcWindowBases, gcOn);
@@ -727,6 +734,52 @@ export function CircularMapView({ doc }: Props) {
     zoomBy(MAP_ZOOM_STEP, pt.x, pt.y);
   };
 
+  const onContextMenu = (e: ReactMouseEvent<HTMLCanvasElement>): void => {
+    // Leave the native menu where there is neither a live annotation nor selected bases.
+    if (gesture.current.kind === 'pan') {
+      e.preventDefault();
+      return;
+    }
+    closeContextMenu();
+    if (phoneLayout || gesture.current.kind !== 'idle') return;
+    const pt = point(e);
+    if (hiddenTipAt(pt.x, pt.y) !== undefined) return;
+    const label = labelAt(pt.x, pt.y);
+    if (label?.kind === 'cut') return;
+    const hit = layout.hitTest(pt.x, pt.y);
+    const id = label?.featureId ?? (hit.kind === 'lane' ? featureAt(hit.lane, hit.position) : null);
+    const feature =
+      id === null ? undefined : featureForHit(grouped, id, (key) => doc.getFeature(key));
+    const selected =
+      selection !== null &&
+      !isEmptyRange(selection) &&
+      (() => {
+        // Match the drawn band, including its widened sweep for very short selections.
+        const outer = layout.radius + 8;
+        const radius = Math.hypot(pt.x - layout.cx, pt.y - layout.cy);
+        if (radius > outer || radius < outer - (14 + layout.laneCount * layout.ringWidth))
+          return false;
+        const sweep = selectionSweep(
+          layout.angleOf(selection.start),
+          layout.angleOf(selection.end),
+          outer,
+        );
+        const angle = Math.atan2(pt.y - layout.cy, pt.x - layout.cx);
+        const turn = 2 * Math.PI;
+        const offset = (((angle - sweep.start) % turn) + turn) % turn;
+        return offset < sweep.end - sweep.start;
+      })();
+    if (feature === undefined && !selected) return;
+    e.preventDefault();
+    setContextMenu({
+      doc,
+      x: e.clientX,
+      y: e.clientY,
+      ...(feature === undefined ? {} : { feature }),
+      ...(selected ? { selection } : {}),
+    });
+  };
+
   const cursor = panning
     ? 'grabbing'
     : hover.featureId !== null ||
@@ -752,9 +805,7 @@ export function CircularMapView({ doc }: Props) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onDoubleClick={onDoubleClick}
-        onContextMenu={(e) => {
-          if (gesture.current.kind === 'pan') e.preventDefault();
-        }}
+        onContextMenu={onContextMenu}
         onPointerLeave={(e) => {
           // A finger leaves the moment it lifts, and the label it brought
           // back would go with it.
@@ -762,6 +813,9 @@ export function CircularMapView({ doc }: Props) {
           if (e.pointerType !== 'touch') setHover(NO_HOVER);
         }}
       />
+      {contextMenu?.doc === doc && !phoneLayout && (
+        <CanvasContextMenu target={contextMenu} onClose={closeContextMenu} />
+      )}
       <MapZoomControls
         zoom={layout.zoom}
         maxZoom={layout.maxZoom}

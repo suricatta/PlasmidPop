@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { type SeqDocument, isEmptyRange } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 import { type OverlaySpan } from '@/view/overlay';
 
 import { batchSession } from '../batchSession';
@@ -156,13 +157,13 @@ export function PrimerWorkspace({ doc, layout = 'split' }: Props) {
   return (
     <WorkspaceShell
       doc={doc}
-      name="Primer"
-      title="Primers"
+      name={message('Primer')}
+      title={message('Primers')}
       layout={layout}
       pages={primerWorkspace.pages.map((p) => ({
         id: p,
-        label: LABELS[p],
-        heading: HEADINGS[p],
+        label: localizeLabel(LABELS[p]),
+        heading: localizeLabel(HEADINGS[p]),
         icon: ICONS[p],
         badge: badge(p),
       }))}
@@ -178,30 +179,39 @@ export function PrimerWorkspace({ doc, layout = 'split' }: Props) {
         <>
           {page === 'clone' && (
             <span className="ws__sub">
-              Colony PCR: a pair across each junction, and one flanking the insert
+              {message('Colony PCR: a pair across each junction, and one flanking the insert')}
             </span>
           )}
           {page === 'design' && (
             <span className="ws__sub">
               {mode === 'cloning'
                 ? cloning.homology.on
-                  ? 'Homology ends: the vector’s end sequence + annealing part on each primer'
+                  ? message(
+                      'Homology ends: the vector’s end sequence + annealing part on each primer',
+                    )
                   : cloning.goldenGate.on
-                    ? 'Golden Gate ends: padding + Type IIS site + spacer + overhang + annealing part'
-                    : 'Restriction-cloning ends: padding + site + annealing part on each primer'
-                : 'Up to 10 pairs, best first'}
+                    ? message(
+                        'Golden Gate ends: padding + Type IIS site + spacer + overhang + annealing part',
+                      )
+                    : message(
+                        'Restriction-cloning ends: padding + site + annealing part on each primer',
+                      )
+                : message('Up to 10 pairs, best first')}
             </span>
           )}
           {page === 'results' && cloningResults && (
-            <span className="ws__sub">Cloning primers · {cloning.record.designedFor}</span>
+            <span className="ws__sub">
+              {message('Cloning primers ·') + ' '}
+              {cloning.record.designedFor}
+            </span>
           )}
           {page === 'results' && cloningResults && !cloning.designUnchanged && (
             <span className="ws__sub ws__sub--note" role="status">
               {cloning.record.homology !== null
-                ? 'Insert, vector or kit changed — '
+                ? message('Insert, vector or kit changed — ')
                 : cloning.record.goldenGate === null
-                  ? 'Insert, region or pair changed — '
-                  : 'Insert, enzyme or overhangs changed — '}
+                  ? message('Insert, region or pair changed — ')
+                  : message('Insert, enzyme or overhangs changed — ')}
               <button
                 type="button"
                 className="link"
@@ -209,7 +219,7 @@ export function PrimerWorkspace({ doc, layout = 'split' }: Props) {
                   goTo('design');
                 }}
               >
-                Design again
+                {message('Design again')}
               </button>
             </span>
           )}
@@ -218,7 +228,7 @@ export function PrimerWorkspace({ doc, layout = 'split' }: Props) {
             design.pairs !== null &&
             !design.targetUnchanged && (
               <span className="ws__sub ws__sub--note" role="status">
-                Target changed —{' '}
+                {message('Target changed —')}{' '}
                 <button
                   type="button"
                   className="link"
@@ -226,7 +236,7 @@ export function PrimerWorkspace({ doc, layout = 'split' }: Props) {
                     goTo('design');
                   }}
                 >
-                  Design again
+                  {message('Design again')}
                 </button>
               </span>
             )}

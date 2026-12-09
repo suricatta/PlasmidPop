@@ -17,6 +17,8 @@ export interface SplitterProps {
   /** Which axis the handle moves along: 'x' divides two columns, 'y' two rows. */
   readonly axis: 'x' | 'y';
   readonly label: string;
+  /** ID of the pane whose size is reported to assistive technology. */
+  readonly controls?: string;
   /** Px the pane before the handle must keep. */
   readonly minBefore: number;
   /** Px the pane after it must keep. */
@@ -86,6 +88,7 @@ function measure(handle: HTMLElement, axis: 'x' | 'y'): Measurement | null {
 export function Splitter({
   axis,
   label,
+  controls,
   minBefore,
   minAfter,
   onMove,
@@ -204,6 +207,7 @@ export function Splitter({
       tabIndex={0}
       aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
       aria-label={label}
+      aria-controls={controls}
       aria-valuenow={Math.round(value)}
       aria-valuemin={Math.round(min)}
       aria-valuemax={Math.round(max)}

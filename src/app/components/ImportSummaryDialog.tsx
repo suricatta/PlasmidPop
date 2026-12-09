@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 
@@ -42,17 +44,19 @@ export function ImportSummaryDialog() {
         aria-labelledby="import-summary-title"
       >
         <h2 id="import-summary-title" className="dialog__title">
-          Opened {source}
+          {message('Opened') + ' '}
+          {source}
         </h2>
         <p className="dialog__body">
-          {documents(opened)} opened
-          {alreadyOpen > 0 && `, ${alreadyOpen.toLocaleString()} already open`}
-          {skipped.length > 0 && `, ${skipped.length.toLocaleString()} skipped`}.
+          {documents(opened)}
+          {' ' + message('opened')}
+          {alreadyOpen > 0 && message(', {0} already open', [alreadyOpen.toLocaleString()])}
+          {skipped.length > 0 && message(', {0} skipped', [skipped.length.toLocaleString()])}.
         </p>
         {skipped.length > 0 && (
           <>
-            <h3>Skipped</h3>
-            <ul className="import-summary__list" aria-label="Skipped files">
+            <h3>{message('Skipped')}</h3>
+            <ul className="import-summary__list" aria-label={message('Skipped files')}>
               {skipped.map((s) => (
                 <li key={s.name}>
                   <strong>{s.name}</strong>: {s.reason}
@@ -63,8 +67,8 @@ export function ImportSummaryDialog() {
         )}
         {warnings.length > 0 && (
           <>
-            <h3>Warnings</h3>
-            <ul className="import-summary__list" aria-label="Warnings">
+            <h3>{message('Warnings')}</h3>
+            <ul className="import-summary__list" aria-label={message('Warnings')}>
               {warnings.map((w, i) => (
                 <li key={`${w.name}-${i}`}>
                   <strong>{w.name}</strong>
@@ -87,7 +91,7 @@ export function ImportSummaryDialog() {
               editorStore.dismissImportSummary();
             }}
           >
-            Close
+            {message('Close')}
           </button>
         </div>
       </div>

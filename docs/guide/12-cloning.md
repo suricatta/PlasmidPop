@@ -299,9 +299,9 @@ which melts at the annealing step, is not reported.
 
 ## The Bench
 
-The Bench is the tab after **Files** in the tab strip; its count is the
-number of parts on the shelf. **Files** and the Bench are always in the
-strip, even with every document closed and the shelf empty. It has three
+The Bench is the first tab in PlasmidPop Desktop and the tab after **Files**
+in the browser. Its count is the number of parts on the shelf. You can open
+the Bench even with every document closed and the shelf empty. It has three
 columns:
 
 - the **shelf** on the left;

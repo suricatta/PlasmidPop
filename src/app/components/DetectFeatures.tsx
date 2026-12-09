@@ -8,6 +8,7 @@ import {
   formatIdentity,
   formatLocation,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import { featureColor } from '@/view/featureColors';
 
 import { analytics } from '../analytics';
@@ -28,12 +29,14 @@ export function DetectFeaturesButton({ documentId, doc }: Props) {
       type="button"
       className="button button--quiet button--small features__detect"
       disabled={doc.length === 0 || state?.status === 'running'}
-      data-tip="Look for common parts (origins, resistance genes, promoters, terminators, tags, primer sites, fluorescent proteins) in this sequence"
+      data-tip={message(
+        'Look for common parts (origins, resistance genes, promoters, terminators, tags, primer sites, fluorescent proteins) in this sequence',
+      )}
       onClick={() => {
         void detectionStore.run(documentId, doc);
       }}
     >
-      Detect features
+      {message('Detect features')}
     </button>
   );
 }
@@ -48,13 +51,13 @@ export function DetectFeaturesPanel({ documentId, doc }: Props) {
   if (state === null) return null;
   if (state.status === 'running') {
     return (
-      <section className="detect" aria-label="Detect features">
+      <section className="detect" aria-label={message('Detect features')}>
         <div className="align-progress">
           <progress
             className="align-progress__bar"
             value={state.progress}
             max={1}
-            aria-label="Detect features progress"
+            aria-label={message('Detect features progress')}
           />
           <span className="align-progress__label" aria-live="polite">
             {Math.floor(state.progress * 100)}%
@@ -74,9 +77,10 @@ export function DetectFeaturesPanel({ documentId, doc }: Props) {
   }
   if (state.status === 'error') {
     return (
-      <section className="detect" aria-label="Detect features">
+      <section className="detect" aria-label={message('Detect features')}>
         <p className="detect__message detect__message--error">
-          Detect features failed: {state.message}
+          {message('Detect features failed:') + ' '}
+          {state.message}
         </p>
         <DismissButton documentId={documentId} />
       </section>
@@ -85,8 +89,10 @@ export function DetectFeaturesPanel({ documentId, doc }: Props) {
   const everything = offeredWithHidden(state, doc);
   if (everything === null) {
     return (
-      <section className="detect" aria-label="Detect features">
-        <p className="detect__message">The sequence has changed since it was searched.</p>
+      <section className="detect" aria-label={message('Detect features')}>
+        <p className="detect__message">
+          {message('The sequence has changed since it was searched.')}
+        </p>
         <div className="detect__actions">
           <button
             type="button"
@@ -95,7 +101,7 @@ export function DetectFeaturesPanel({ documentId, doc }: Props) {
               void detectionStore.run(documentId, doc);
             }}
           >
-            Search again
+            {message('Search again')}
           </button>
           <DismissButton documentId={documentId} />
         </div>
@@ -171,7 +177,7 @@ function OfferList({
           (known === 0 ? '.' : `, and ${known} already annotated.`);
 
   return (
-    <section className="detect" aria-label="Detect features">
+    <section className="detect" aria-label={message('Detect features')}>
       <p className="detect__message">{summary}</p>
       {rows.length > 0 && (
         <ul className="detect__list">
@@ -185,7 +191,7 @@ function OfferList({
                   <input
                     type="checkbox"
                     checked={isTicked(o)}
-                    aria-label={`Add ${feature.name}`}
+                    aria-label={message('Add {0}', [feature.name])}
                     onChange={(e) => {
                       toggle(o, e.target.checked);
                     }}
@@ -214,7 +220,10 @@ function OfferList({
                   <span className="feature-row__text">
                     <span className="feature-row__name">{feature.name}</span>
                     {o.hidden !== null && (
-                      <span className="feature-row__detail detect__hidden">Hidden: {o.hidden}</span>
+                      <span className="feature-row__detail detect__hidden">
+                        {message('Hidden:') + ' '}
+                        {o.hidden}
+                      </span>
                     )}
                     <span className="feature-row__detail">
                       <span>{part.type} </span>
@@ -229,7 +238,7 @@ function OfferList({
                     </span>
                     {part.source === 'mine' && (
                       <span className="feature-row__detail detect__origin">
-                        from {part.origin ?? 'My parts'}
+                        from {part.origin ?? message('My parts')}
                       </span>
                     )}
                   </span>
@@ -265,7 +274,9 @@ function OfferList({
               );
             }}
           >
-            {chosen.length === 1 ? 'Add 1 feature' : `Add ${chosen.length} features`}
+            {chosen.length === 1
+              ? message('Add 1 feature')
+              : message('Add {0} features', [chosen.length])}
           </button>
         )}
         {fresh.length > 1 && (
@@ -278,14 +289,14 @@ function OfferList({
               );
             }}
           >
-            {chosenOrdinary.length === 0 ? 'Tick all' : 'Untick all'}
+            {chosenOrdinary.length === 0 ? message('Tick all') : 'Untick all'}
           </button>
         )}
         <DismissButton documentId={documentId} />
       </div>
       <div className="detect__settings">
         <label className="panel__form-check">
-          Match at least{' '}
+          {message('Match at least')}{' '}
           <select
             value={detectMinIdentity}
             onChange={(e) => {
@@ -295,7 +306,7 @@ function OfferList({
           >
             {MIN_IDENTITY_CHOICES.map((v) => (
               <option key={v} value={v}>
-                {v === 1 ? 'exactly' : formatIdentity(v)}
+                {v === 1 ? message('exactly') : formatIdentity(v)}
               </option>
             ))}
           </select>
@@ -309,7 +320,7 @@ function OfferList({
               analytics.track('detect', 'setting', e.target.checked ? 'on' : 'off');
             }}
           />
-          Detect in every file opened without features
+          {message('Detect in every file opened without features')}
         </label>
       </div>
     </section>

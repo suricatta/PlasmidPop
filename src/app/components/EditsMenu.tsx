@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { analytics } from '../analytics';
 import { type EditsBaseline, editorStore, effectiveEditsBaseline } from '../state/editorStore';
 import {
@@ -74,13 +76,16 @@ export function EditsMenu() {
       <button
         type="button"
         className="button"
-        data-tip={`${status}. Click to choose what changes are measured from; ${editsKey} turns the marks off and on.`}
-        aria-label="Edits"
+        data-tip={message(
+          '{0}. Click to choose what changes are measured from; {1} turns the marks off and on.',
+          [status, editsKey],
+        )}
+        aria-label={message('Edits')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        <ToolbarContent icon="edits">Edits</ToolbarContent>
+        <ToolbarContent icon="edits">{message('Edits')}</ToolbarContent>
         {on && summary !== '' && (
           <span className="edits__dot" data-tip={summary}>
             {' '}
@@ -90,7 +95,7 @@ export function EditsMenu() {
         <span className="button__caret">▾</span>
       </button>
       {open && (
-        <div className="menu__list" role="menu" aria-label="Mark changes">
+        <div className="menu__list" role="menu" aria-label={message('Mark changes')}>
           {choices.map((choice) => (
             <button
               key={choice.baseline}
@@ -121,13 +126,15 @@ export function EditsMenu() {
             type="button"
             role="menuitem"
             className="menu__item"
-            data-tip="Measure from the document as it is now; everything up to here counts as unchanged"
+            data-tip={message(
+              'Measure from the document as it is now; everything up to here counts as unchanged',
+            )}
             onClick={() => {
               close();
               editorStore.markEditsFromHere();
             }}
           >
-            <span>Mark from here</span>
+            <span>{message('Mark from here')}</span>
             <span className="menu__shortcut">{editsBaseline === 'marked' ? '✓' : ''}</span>
           </button>
           <div className="menu__separator" />
@@ -136,13 +143,15 @@ export function EditsMenu() {
             role="menuitem"
             className="menu__item"
             disabled={stops.length === 0}
-            data-tip="Select the next marked change after the cursor, going round at the end"
+            data-tip={message(
+              'Select the next marked change after the cursor, going round at the end',
+            )}
             onClick={() => {
               close();
               goToChange(1);
             }}
           >
-            <span>Next change</span>
+            <span>{message('Next change')}</span>
             <span className="menu__shortcut">{nextKey}</span>
           </button>
           <button
@@ -150,17 +159,19 @@ export function EditsMenu() {
             role="menuitem"
             className="menu__item"
             disabled={stops.length === 0}
-            data-tip="Select the marked change before the cursor, going round at the start"
+            data-tip={message(
+              'Select the marked change before the cursor, going round at the start',
+            )}
             onClick={() => {
               close();
               goToChange(-1);
             }}
           >
-            <span>Previous change</span>
+            <span>{message('Previous change')}</span>
             <span className="menu__shortcut">{previousKey}</span>
           </button>
           <div className="menu__separator" />
-          <p className="edits__summary">{summary === '' ? 'Nothing marked' : summary}</p>
+          <p className="edits__summary">{summary === '' ? message('Nothing marked') : summary}</p>
         </div>
       )}
     </div>

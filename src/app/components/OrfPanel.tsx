@@ -10,6 +10,7 @@ import {
   reverseComplement,
   translate,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { type OverlaySpan } from '@/view/overlay';
 
@@ -127,7 +128,7 @@ export function OrfPanel({ doc }: Props) {
     <div className="panel">
       <div className="panel__controls">
         <label className="panel__field">
-          Minimum length
+          {message('Minimum length')}
           <input
             className="panel__number"
             type="number"
@@ -141,15 +142,17 @@ export function OrfPanel({ doc }: Props) {
               if (e.key === 'Enter') commitMin();
             }}
           />
-          codons
+          {message('codons')}
         </label>
         <GeneticCodeSelect tip="The genetic code the scan reads with: it decides where an ORF ends as well as where it may begin." />
       </div>
       {!ready ? (
-        <p className="panel__note">Looking for open reading frames…</p>
+        <p className="panel__note">{message('Looking for open reading frames…')}</p>
       ) : orfs.length === 0 ? (
         <p className="panel__note">
-          No ORFs of at least {orfMinCodons} codons. Lower the minimum to see shorter ones.
+          {message('No ORFs of at least') + ' '}
+          {orfMinCodons}
+          {' ' + message('codons. Lower the minimum to see shorter ones.')}
         </p>
       ) : (
         <ul className="orf-list">
@@ -167,7 +170,11 @@ export function OrfPanel({ doc }: Props) {
                 >
                   <span
                     className="orf-row__strand"
-                    aria-label={orf.strand === 'forward' ? 'forward strand' : 'reverse strand'}
+                    aria-label={
+                      orf.strand === 'forward'
+                        ? message('forward strand')
+                        : message('reverse strand')
+                    }
                   >
                     {orf.strand === 'forward' ? '→' : '←'}
                   </span>
@@ -182,7 +189,9 @@ export function OrfPanel({ doc }: Props) {
       {protein !== null && (
         <div className="panel__section">
           <h3 className="panel__heading">
-            {selectedOrf !== undefined ? 'ORF translation' : 'Translation of selection'}
+            {selectedOrf !== undefined
+              ? message('ORF translation')
+              : message('Translation of selection')}
             <span className="panel__heading-note">{protein.replace(/\*$/, '').length} aa</span>
           </h3>
           <p className="panel__protein">{protein}</p>
@@ -194,12 +203,12 @@ export function OrfPanel({ doc }: Props) {
                 copyText(protein);
               }}
             >
-              Copy protein
+              {message('Copy protein')}
             </button>
             <button
               type="button"
               className="button button--small"
-              data-tip="Download this protein as a protein FASTA file (.faa)"
+              data-tip={message('Download this protein as a protein FASTA file (.faa)')}
               onClick={() => {
                 const range = selectedOrf?.range ?? selection;
                 if (range === null) return;
@@ -218,7 +227,7 @@ export function OrfPanel({ doc }: Props) {
                 );
               }}
             >
-              Download FASTA
+              {message('Download FASTA')}
             </button>
             {selectedOrf !== undefined && (
               <button
@@ -227,7 +236,7 @@ export function OrfPanel({ doc }: Props) {
                 // An ORF carried through an edit may have grown or shrunk
                 // since (#138): wait for the rescan before annotating it.
                 disabled={provisional}
-                data-tip={provisional ? 'Rescanning after the edit…' : undefined}
+                data-tip={provisional ? message('Rescanning after the edit…') : undefined}
                 onClick={() => {
                   const feature = createFeature({
                     type: 'CDS',
@@ -250,7 +259,7 @@ export function OrfPanel({ doc }: Props) {
                   editorStore.setSidebarTab('features');
                 }}
               >
-                Add as CDS feature
+                {message('Add as CDS feature')}
               </button>
             )}
           </div>

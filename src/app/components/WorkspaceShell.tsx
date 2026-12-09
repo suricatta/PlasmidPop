@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
 
 import type { SeqDocument } from '@/core';
+import { message } from '@/i18n/messages';
 
 import type { WorkspaceLayout } from '../workspaceController';
 import { SHORT_WINDOW_QUERY } from '../state/layout';
@@ -126,7 +127,7 @@ export function WorkspaceShell<P extends string>({
     <div
       className={`ws ws--${layout}`}
       role="region"
-      aria-label={`${name} workspace`}
+      aria-label={message('{0} workspace', [name])}
       ref={region}
       onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -141,7 +142,7 @@ export function WorkspaceShell<P extends string>({
           <button
             type="button"
             className="button button--quiet ws__back"
-            aria-label={`Back to ${doc.name}`}
+            aria-label={message('Back to {0}', [doc.name])}
             onClick={() => {
               onClose(false);
             }}
@@ -155,8 +156,8 @@ export function WorkspaceShell<P extends string>({
         <button
           type="button"
           className="button button--quiet ws__close"
-          aria-label={`Close the ${lower} workspace`}
-          data-tip="Close (Esc)"
+          aria-label={message('Close the {0} workspace', [lower])}
+          data-tip={message('Close (Esc)')}
           onClick={() => {
             onClose(true);
           }}
@@ -174,9 +175,9 @@ export function WorkspaceShell<P extends string>({
         >
           <summary
             className="ws__strip-summary"
-            data-tip="The document as a ribbon: fold or unfold"
+            data-tip={message('The document as a ribbon: fold or unfold')}
           >
-            Map
+            {message('Map')}
           </summary>
           {!stripFolded && <MapStrip doc={doc} height={STRIP_HEIGHT[layout]} />}
         </details>
@@ -184,7 +185,7 @@ export function WorkspaceShell<P extends string>({
       <div
         className="ws__rail"
         role="tablist"
-        aria-label={`${name} workspace pages`}
+        aria-label={message('{0} workspace pages', [name])}
         aria-orientation={horizontal ? 'horizontal' : 'vertical'}
         ref={rail}
         onKeyDown={onRailKeyDown}

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { openGuide } from '../help/openGuide';
 import { editorStore } from '../state/editorStore';
 import { persistence } from '../state/persistence';
@@ -37,8 +39,9 @@ export function StorageNotice() {
     return (
       <div className="copy-banner copy-banner--notice" role="status">
         <span className="copy-banner__text">
-          The browser did not agree to keep them for now. Your documents are still here, but
-          download the ones you want to be sure of.
+          {message(
+            'The browser did not agree to keep them for now. Your documents are still here, but download the ones you want to be sure of.',
+          )}
         </span>
         <button
           type="button"
@@ -47,10 +50,10 @@ export function StorageNotice() {
             openGuide('02-files#local-storage-and-recent-files');
           }}
         >
-          Why, and what helps
+          {message('Why, and what helps')}
         </button>
         <button type="button" className="copy-banner__link" onClick={dismiss}>
-          Got it
+          {message('Got it')}
         </button>
       </div>
     );
@@ -76,7 +79,7 @@ export function StorageNotice() {
           });
         }}
       >
-        Keep my documents
+        {message('Keep my documents')}
       </button>
       <button
         type="button"
@@ -87,7 +90,7 @@ export function StorageNotice() {
           dismiss();
         }}
       >
-        Not now
+        {message('Not now')}
       </button>
       <button
         type="button"
@@ -96,7 +99,7 @@ export function StorageNotice() {
           openGuide('02-files#local-storage-and-recent-files');
         }}
       >
-        What this means
+        {message('What this means')}
       </button>
     </div>
   );

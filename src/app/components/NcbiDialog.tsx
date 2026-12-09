@@ -1,3 +1,5 @@
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 import { NcbiSearch } from './NcbiSearch';
@@ -20,7 +22,7 @@ export function NcbiDialog() {
         aria-describedby="ncbi-privacy"
       >
         <h2 id="ncbi-title" className="dialog__title">
-          Open from NCBI
+          {message('Open from NCBI')}
         </h2>
         <NcbiSearch
           globalEscape

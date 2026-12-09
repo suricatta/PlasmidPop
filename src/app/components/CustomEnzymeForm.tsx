@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { parseCustomEnzyme } from '@/io';
+import { message } from '@/i18n/messages';
 
 import { persistence } from '../state/persistence';
 import { useEditorState } from '../state/useEditorStore';
@@ -50,7 +51,7 @@ export function CustomEnzymeForm({ onClose }: { readonly onClose?: () => void })
       </p>
       <div className="panel__form">
         <label>
-          <span>Name</span>
+          <span>{message('Name')}</span>
           <input
             type="text"
             aria-label="Enzyme name"
@@ -63,7 +64,7 @@ export function CustomEnzymeForm({ onClose }: { readonly onClose?: () => void })
           />
         </label>
         <label>
-          <span>Site</span>
+          <span>{message('Site')}</span>
           <input
             type="text"
             aria-label="Recognition site in REBASE notation"
@@ -112,7 +113,7 @@ export function CustomEnzymeForm({ onClose }: { readonly onClose?: () => void })
                     });
                   }}
                 >
-                  Remove
+                  {message('Remove')}
                 </button>
               </li>
             ))}
@@ -132,7 +133,7 @@ export function CustomEnzymeForm({ onClose }: { readonly onClose?: () => void })
           <>
             {' '}
             <button type="button" className="button button--quiet button--small" onClick={onClose}>
-              Close
+              {message('Close')}
             </button>
           </>
         )}

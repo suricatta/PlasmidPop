@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { formatLength } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { editorStore } from '../state/editorStore';
@@ -72,7 +73,7 @@ export function CompareChooser({ onPickFile }: Props) {
                   <span className="compare-choices__meta">
                     {' '}
                     {formatLength(doc.length, doc.alphabet)},{' '}
-                    {doc.isProtein ? 'protein' : doc.topology}
+                    {doc.isProtein ? message('protein') : doc.topology}
                   </span>
                 </button>
               </li>
@@ -99,7 +100,7 @@ export function CompareChooser({ onPickFile }: Props) {
               editorStore.dismissComparison();
             }}
           >
-            Cancel
+            {message('Cancel')}
           </button>
         </div>
       </div>

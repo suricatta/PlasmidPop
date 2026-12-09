@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { openGuide } from '../help/openGuide';
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
@@ -50,7 +52,7 @@ export function ReadNotice() {
           editorStore.dismissReadNotice();
         }}
       >
-        Dismiss
+        {message('Dismiss')}
       </button>
     </div>
   );

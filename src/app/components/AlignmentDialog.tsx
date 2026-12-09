@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { EditOp, SeqDocument } from '@/core';
+import { message } from '@/i18n/messages';
 
 import {
   differenceRegions,
@@ -523,30 +524,32 @@ export function AlignmentDialog({
           </button>
         </div>
         <div className="astack-tools">
-          <div className="segmented" role="group" aria-label="Differences">
+          <div className="segmented" role="group" aria-label={message('Differences')}>
             <button
               type="button"
               className={segmentedClass(false)}
               disabled={passing.length === 0}
-              aria-label="Previous difference"
-              data-tip={`Previous difference (${formatBinding(withShift(nextBinding))})`}
+              aria-label={message('Previous difference')}
+              data-tip={message('Previous difference ({0})', [
+                formatBinding(withShift(nextBinding)),
+              ])}
               onClick={() => {
                 go(true);
               }}
             >
-              ‹ Prev
+              {message('‹ Prev')}
             </button>
             <button
               type="button"
               className={segmentedClass(false)}
               disabled={passing.length === 0}
-              aria-label="Next difference"
-              data-tip={`Next difference (${formatBinding(nextBinding)})`}
+              aria-label={message('Next difference')}
+              data-tip={message('Next difference ({0})', [formatBinding(nextBinding)])}
               onClick={() => {
                 go(false);
               }}
             >
-              Next ›
+              {message('Next ›')}
             </button>
           </div>
           <span className="astack-tools__counter" aria-live="polite">
@@ -564,7 +567,7 @@ export function AlignmentDialog({
                   setPopover((m) => (m === 'filter' ? null : 'filter'));
                 }}
               >
-                {filtering ? 'Filter (on)' : 'Filter'}
+                {filtering ? message('Filter (on)') : 'Filter'}
               </button>
             </div>
             {popover === 'filter' && (
@@ -582,7 +585,7 @@ export function AlignmentDialog({
               />
             )}
           </div>
-          <div className="segmented" role="group" aria-label="Tables">
+          <div className="segmented" role="group" aria-label={message('Tables')}>
             <button
               type="button"
               className={segmentedClass(showList)}
@@ -594,7 +597,7 @@ export function AlignmentDialog({
                 setShowVerdicts(false);
               }}
             >
-              List
+              {message('List')}
             </button>
             <button
               type="button"
@@ -608,11 +611,11 @@ export function AlignmentDialog({
                 setShowList(false);
               }}
             >
-              All features
+              {message('All features')}
             </button>
           </div>
           <div className="astack-tools__search">
-            <div className="segmented" role="group" aria-label="Search">
+            <div className="segmented" role="group" aria-label={message('Search')}>
               <button
                 type="button"
                 className={segmentedClass(search === 'goto')}
@@ -622,7 +625,7 @@ export function AlignmentDialog({
                   setPopover((m) => (m === 'goto' ? null : 'goto'));
                 }}
               >
-                Go to
+                {message('Go to')}
               </button>
               <button
                 type="button"
@@ -679,7 +682,7 @@ export function AlignmentDialog({
               />
             )}
           </div>
-          <div className="segmented" role="group" aria-label="Zoom">
+          <div className="segmented" role="group" aria-label={message('Zoom')}>
             <button
               type="button"
               className="segmented__button"
@@ -728,7 +731,7 @@ export function AlignmentDialog({
           </div>
           {samples.length > 1 && (
             <div className="astack-tools__search">
-              <div className="segmented" role="group" aria-label="Samples">
+              <div className="segmented" role="group" aria-label={message('Samples')}>
                 <button
                   type="button"
                   className={segmentedClass(popover === 'samples' || hidden.size > 0)}
@@ -738,7 +741,9 @@ export function AlignmentDialog({
                     setPopover((m) => (m === 'samples' ? null : 'samples'));
                   }}
                 >
-                  {hidden.size > 0 ? `Samples (${hidden.size.toLocaleString()} hidden)` : 'Samples'}
+                  {hidden.size > 0
+                    ? message('Samples ({0} hidden)', [hidden.size.toLocaleString()])
+                    : message('Samples')}
                 </button>
               </div>
               {popover === 'samples' && (
@@ -766,7 +771,7 @@ export function AlignmentDialog({
           )}
           {hasFrames && (
             <div className="astack-tools__search astack-tools__show">
-              <div className="segmented" role="group" aria-label="Amino acids">
+              <div className="segmented" role="group" aria-label={message('Amino acids')}>
                 <button
                   type="button"
                   className={segmentedClass(popover === 'amino' || showResidues)}
@@ -780,7 +785,7 @@ export function AlignmentDialog({
                     setPopover((m) => (m === 'amino' ? null : 'amino'));
                   }}
                 >
-                  {showChanges ? 'Amino acids (changes)' : 'Amino acids'}
+                  {showChanges ? message('Amino acids (changes)') : message('Amino acids')}
                 </button>
               </div>
               {popover === 'amino' && (
@@ -887,7 +892,7 @@ export function AlignmentDialog({
                   setHidden((h) => new Set(h).add(pickedSample));
                 }}
               >
-                Hide
+                {message('Hide')}
               </button>
             )}
             {row !== null && (
@@ -903,12 +908,16 @@ export function AlignmentDialog({
                   }
                 }}
               >
-                Select in document
+                {message('Select in document')}
               </button>
             )}
           </span>
           {stopRegion !== null && (
-            <span className="astack-status__stop" role="group" aria-label="This difference">
+            <span
+              className="astack-status__stop"
+              role="group"
+              aria-label={message('This difference')}
+            >
               <button
                 type="button"
                 className="button button--small"
@@ -916,7 +925,7 @@ export function AlignmentDialog({
                 disabled={stopMark === 'taken'}
                 data-tip={
                   stopMark === 'taken'
-                    ? 'Taken into the document'
+                    ? message('Taken into the document')
                     : stopMark === 'reviewed'
                       ? 'Unmark: count this difference again'
                       : 'Mark this difference reviewed: dimmed, counted apart in the verdict, and skipped by Next unless the filter says otherwise'
@@ -928,7 +937,7 @@ export function AlignmentDialog({
                   );
                 }}
               >
-                {stopMark === 'taken' ? 'Taken' : 'Reviewed'}
+                {stopMark === 'taken' ? message('Taken') : message('Reviewed')}
               </button>
               {take !== null && (
                 <button
@@ -978,12 +987,12 @@ export function AlignmentDialog({
         </div>
         {verdicts.length > 0 && hidden.size > 0 && (
           <div className="astack-tools__note">
-            Verification {hiddenNote(samples.length, shownIndices.length)}; hidden samples do not
-            count.
+            {message('Verification') + ' '}
+            {hiddenNote(samples.length, shownIndices.length)}; hidden samples do not count.
           </div>
         )}
         {verdicts.length > 0 && (
-          <div className="astack-verify" aria-label="Verification of each feature">
+          <div className="astack-verify" aria-label={message('Verification of each feature')}>
             <span className="astack-verify__summary">
               {verdictSummaryText(summary, shownIndices.length)}
             </span>
@@ -992,7 +1001,7 @@ export function AlignmentDialog({
                 key={i}
                 type="button"
                 className={`astack-verdict astack-verdict--${v.kind}`}
-                data-tip="Show this feature in the alignment"
+                data-tip={message('Show this feature in the alignment')}
                 onClick={() => {
                   setFocus((f) => ({ start: v.start, end: v.end, nonce: (f?.nonce ?? 0) + 1 }));
                 }}

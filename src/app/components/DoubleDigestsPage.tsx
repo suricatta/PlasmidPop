@@ -9,6 +9,7 @@ import {
   digestFragments,
   gelProfile,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { editorStore } from '../state/editorStore';
 import { useRemembered } from '../state/panelMemory';
@@ -170,7 +171,7 @@ export function DoubleDigests({ listed, pairable, cuts, doc, shownEnzymes }: Dou
     <div className="pairs-ws" data-testid="double-digests">
       <div className="panel__form">
         <label>
-          <span>Pair</span>
+          <span>{message('Pair')}</span>
           <select
             className="panel__select"
             value={anchor?.name ?? ''}
@@ -223,9 +224,9 @@ export function DoubleDigests({ listed, pairable, cuts, doc, shownEnzymes }: Dou
                     className="wst__th"
                     data-tip="The bands the digest with both would give, best separated first; a ⚠ is a lane that hides something"
                   >
-                    Bands
+                    {message('Bands')}
                   </th>
-                  <th className="wst__th" aria-label="Tick" />
+                  <th className="wst__th" aria-label={message('Tick')} />
                 </tr>
               </thead>
               <tbody ref={body} onKeyDown={onKeyDown}>
@@ -276,7 +277,7 @@ export function DoubleDigests({ listed, pairable, cuts, doc, shownEnzymes }: Dou
                             editorStore.setShownEnzymes([first, second]);
                           }}
                         >
-                          {both ? 'Ticked' : 'Tick both'}
+                          {both ? message('Ticked') : 'Tick both'}
                         </button>
                       </td>
                     </tr>

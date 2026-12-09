@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { analytics } from '../analytics';
 import { isTextTarget } from '../keys';
 import { GUIDE, guidePage } from './guide';
@@ -143,9 +145,12 @@ export function HelpDialog({ initialPage, onClose }: Props) {
       >
         <header className="help__header">
           <h1 id="help-title" className="help__title">
-            PlasmidPop guide
+            {message('PlasmidPop guide')}
           </h1>
-          <span className="help__version">Version {__APP_VERSION__}</span>
+          <span className="help__version">
+            {message('Version') + ' '}
+            {__APP_VERSION__}
+          </span>
           {/* The standalone tutorials (#312): a page of the site, not of the dialog. */}
           <a
             className="button button--small button--primary help__tutorials"
@@ -153,15 +158,15 @@ export function HelpDialog({ initialPage, onClose }: Props) {
             target="_blank"
             rel="noopener"
           >
-            Tutorials
+            {message('Tutorials')}
           </a>
           <button
             type="button"
             className="button button--quiet button--small"
-            aria-label="Close guide"
+            aria-label={message('Close guide')}
             onClick={onClose}
           >
-            Close
+            {message('Close')}
           </button>
         </header>
         <div className="help__body">
@@ -190,7 +195,7 @@ export function HelpDialog({ initialPage, onClose }: Props) {
                 }}
               />
             </div>
-            <nav className="help__nav" aria-label="Guide pages">
+            <nav className="help__nav" aria-label={message('Guide pages')}>
               {GUIDE.map((p) => (
                 <button
                   key={p.id}
@@ -209,10 +214,10 @@ export function HelpDialog({ initialPage, onClose }: Props) {
             </nav>
           </div>
           {searching && (
-            <section className="help__page help__results" aria-label="Search results">
+            <section className="help__page help__results" aria-label={message('Search results')}>
               <p className="help__results-count" role="status">
                 {results.length === 0
-                  ? `No matches for “${query.trim()}”.`
+                  ? message('No matches for “{0}”.', [query.trim()])
                   : `${results.length} ${results.length === 1 ? 'result' : 'results'}`}
               </p>
               <ol

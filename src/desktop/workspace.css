@@ -10,9 +10,14 @@
   min-width: 0;
 }
 
+.desktop-shell > .splitter {
+  /* Same handle thickness as SPLITTER_SIZE. */
+  flex: 0 0 6px;
+}
+
 .desktop-ws {
-  flex: 0 0 250px;
-  width: 250px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: var(--surface-2);
@@ -24,26 +29,114 @@
 }
 
 .desktop-ws--collapsed {
-  flex: 0 0 28px;
-  width: 28px;
-  align-items: center;
-  padding-top: 8px;
+  width: 44px;
 }
 
-.desktop-ws__expand {
+.desktop-ws__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.desktop-ws--collapsed .desktop-ws__nav {
+  flex-direction: column;
+  align-items: flex-start;
+  border-bottom: 0;
+}
+
+.desktop-ws__entry {
+  margin: 5px;
+  /* Keep the menu above editor controls when the workspace is folded. */
+  z-index: 12;
+}
+
+.desktop-ws__entry .desktop-ws__entry-trigger {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.desktop-ws__entry-trigger svg {
+  flex: none;
+}
+
+.desktop-ws__entry-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desktop-ws__toggle,
+.desktop-ws__files {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   border-radius: 4px;
-  width: 20px;
-  height: 28px;
+  min-width: 32px;
+  height: 32px;
   cursor: pointer;
-  padding: 0;
-  font-size: 12px;
+  padding: 0 4px;
+  font: inherit;
+}
+
+.desktop-ws__files {
+  flex: 1;
+  min-width: 0;
+}
+
+/* First in either layout: the same control stays at the shell's top-left. */
+.desktop-ws__toggle {
+  box-sizing: border-box;
+  flex: none;
+  width: 32px;
+}
+
+.desktop-ws__files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desktop-ws--collapsed .desktop-ws__files {
+  flex: none;
+  width: 32px;
+}
+
+.desktop-ws__files svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.desktop-ws__toggle:hover,
+.desktop-ws__files:hover {
+  background: var(--surface-3);
+}
+
+.desktop-ws__panel:not([hidden]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
 }
 
 .desktop-ws__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -61,8 +154,9 @@
 
 .desktop-ws__btns {
   display: flex;
+  flex-wrap: wrap;
   gap: 3px;
-  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .desktop-ws__btns button,
@@ -109,19 +203,6 @@
   color: var(--ink-2);
   line-height: 1.5;
   flex: 1 1 auto;
-}
-
-.desktop-ws__primary {
-  margin-top: 10px;
-  width: 100%;
-  padding: 7px 10px;
-  border: none;
-  border-radius: 5px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 .desktop-ws__hint {

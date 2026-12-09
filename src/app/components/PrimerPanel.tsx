@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { type Feature, type SeqDocument, featureExtent, formatSpan, isEmptyRange } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { recallCloneCheck } from '../cloneCheck';
 import { openPrimerWorkspace, takeFocusRequest } from '../primerWorkspace';
@@ -67,11 +68,11 @@ export function PrimerPanel({ doc }: Props) {
   return (
     <div className="panel primers primers--slim">
       <fieldset className="panel__group">
-        <legend>Selection</legend>
+        <legend>{message('Selection')}</legend>
         <p className={`panel__note${hasTarget ? ' primers__target' : ''}`}>
           {hasTarget
             ? `${formatSpan(selection, doc.length)} · ${(selection.end - selection.start).toLocaleString()} bp`
-            : 'Nothing selected'}
+            : message('Nothing selected')}
         </p>
         <button
           type="button"
@@ -80,43 +81,48 @@ export function PrimerPanel({ doc }: Props) {
           className="button button--primary primers__open"
           data-tip={
             hasTarget
-              ? 'Open the primer workspace on this region'
-              : 'Open the primer workspace: pick a feature there, or clone an insert into this plasmid'
+              ? message('Open the primer workspace on this region')
+              : message(
+                  'Open the primer workspace: pick a feature there, or clone an insert into this plasmid',
+                )
           }
           onClick={() => {
             openPrimerWorkspace(documentId, 'design');
           }}
         >
-          Design primers…
+          {message('Design primers…')}
         </button>
         {pairs !== null && (
           <button
             type="button"
             className="link panel__door"
-            data-tip="Open the last results"
+            data-tip={message('Open the last results')}
             onClick={() => {
               openPrimerWorkspace(documentId, 'results');
             }}
           >
-            Last design · {pairs.length} {pairs.length === 1 ? 'pair' : 'pairs'} ›
+            {message('Last design ·') + ' '}
+            {pairs.length} {pairs.length === 1 ? message('pair') : message('pairs')} ›
           </button>
         )}
         {cloneCheck !== null && (
           <button
             type="button"
             className="link panel__door"
-            data-tip="Design colony-PCR primers for this product, across its junctions"
+            data-tip={message('Design colony-PCR primers for this product, across its junctions')}
             onClick={() => {
               openPrimerWorkspace(documentId, 'clone');
             }}
           >
-            Check a clone · {cloneCheck.method} product ›
+            {message('Check a clone ·') + ' '}
+            {cloneCheck.method}
+            {' ' + message('product ›')}
           </button>
         )}
       </fieldset>
 
       <fieldset className="panel__group">
-        <legend>Quick check</legend>
+        <legend>{message('Quick check')}</legend>
         <ProbeBox probe={probe} />
         {report !== null && report.length > 0 && (
           <>
@@ -136,13 +142,15 @@ export function PrimerPanel({ doc }: Props) {
                   ? pct(report.gc)
                   : `${pct(report.gcRange.min)}–${pct(report.gcRange.max)}`}
               </span>
-              {report.gcClamp && <span className="primers__ok">clamp</span>}
+              {report.gcClamp && <span className="primers__ok">{message('clamp')}</span>}
             </p>
             {report.length >= 8 && sites.length === 0 && (
-              <p className="panel__note panel__note--quiet">No binding site in this sequence.</p>
+              <p className="panel__note panel__note--quiet">
+                {message('No binding site in this sequence.')}
+              </p>
             )}
             {sites.length > 0 && (
-              <ul className="primers__sites" aria-label="Binding sites">
+              <ul className="primers__sites" aria-label={message('Binding sites')}>
                 {sites.map((s) => (
                   <li key={`${s.strand}-${s.range.start}`}>
                     <button
@@ -155,7 +163,7 @@ export function PrimerPanel({ doc }: Props) {
                       <span className="primers__strand">{s.strand === 'forward' ? '→' : '←'}</span>
                       <span className="primers__pos">{siteSpan(s, doc.length)}</span>
                       <span className="primers__fit">
-                        {s.mismatches === 0 ? 'exact' : `${s.mismatches} mm`}
+                        {s.mismatches === 0 ? message('exact') : message('{0} mm', [s.mismatches])}
                       </span>
                     </button>
                   </li>
@@ -165,12 +173,12 @@ export function PrimerPanel({ doc }: Props) {
             <button
               type="button"
               className="link panel__door"
-              data-tip="Warnings, dimers, Add sites, Save"
+              data-tip={message('Warnings, dimers, Add sites, Save')}
               onClick={() => {
                 openPrimerWorkspace(documentId, 'check');
               }}
             >
-              Full check ›
+              {message('Full check ›')}
             </button>
           </>
         )}
@@ -178,13 +186,16 @@ export function PrimerPanel({ doc }: Props) {
 
       <fieldset className="panel__group">
         <legend>
-          On this document
+          {message('On this document')}
           <span className="panel__heading-note">{onDocument.length}</span>
         </legend>
         {onDocument.length === 0 ? (
-          <p className="panel__note panel__note--quiet">No primer_bind features.</p>
+          <p className="panel__note panel__note--quiet">{message('No primer_bind features.')}</p>
         ) : (
-          <ul className="primers__sites primers__sites--doc" aria-label="Primers on this document">
+          <ul
+            className="primers__sites primers__sites--doc"
+            aria-label={message('Primers on this document')}
+          >
             {onDocument.map(({ f, start, end }) => (
               <li key={f.id}>
                 <button
@@ -208,12 +219,12 @@ export function PrimerPanel({ doc }: Props) {
       <button
         type="button"
         className="button primers__mine"
-        data-tip="Open My primers in the workspace"
+        data-tip={message('Open My primers in the workspace')}
         onClick={() => {
           openPrimerWorkspace(documentId, 'mine');
         }}
       >
-        My primers…
+        {message('My primers…')}
         {collection.status === 'ready' && (
           <span className="panel__heading-note">{collection.primers.length}</span>
         )}

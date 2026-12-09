@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { type CaseMode, type Range, isEmptyRange } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { editorStore } from '../state/editorStore';
@@ -59,18 +60,21 @@ export function CaseMenu({ selection, opens = 'down', shortcut = true }: Props) 
         className="button button--small"
         disabled={!hasRange}
         aria-keyshortcuts={shortcut ? key : undefined}
-        data-tip={`Upper, lower or swapped case for the selected bases${shortcut ? ` (${key})` : ''}`}
+        data-tip={message('Upper, lower or swapped case for the selected bases{0}', [
+          shortcut ? ` (${key})` : '',
+        ])}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        Case <span className="button__caret">▾</span>
+        {message('Case') + ' '}
+        <span className="button__caret">▾</span>
       </button>
       {open && hasRange && (
         <div
           className={`menu__list menu__list--start${opens === 'up' ? ' menu__list--up' : ''}`}
           role="menu"
-          aria-label="Case of the bases"
+          aria-label={message('Case of the bases')}
         >
           {MODES.map(([mode, label, title]) => (
             <button
@@ -78,13 +82,13 @@ export function CaseMenu({ selection, opens = 'down', shortcut = true }: Props) 
               type="button"
               role="menuitem"
               className="menu__item"
-              data-tip={title}
+              data-tip={localizeLabel(title)}
               onClick={() => {
                 editorStore.apply({ type: 'changeCase', range: selection, mode }, selection);
                 close();
               }}
             >
-              <span className="case-menu__label">{label}</span>
+              <span className="case-menu__label">{localizeLabel(label)}</span>
             </button>
           ))}
         </div>

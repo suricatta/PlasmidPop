@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { openGuide } from '../help/openGuide';
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
@@ -35,7 +37,7 @@ export function InexactNotice() {
           openGuide('02-files');
         }}
       >
-        About saving
+        {message('About saving')}
       </button>
       <button
         type="button"
@@ -44,7 +46,7 @@ export function InexactNotice() {
           editorStore.dismissInexactNotice();
         }}
       >
-        Dismiss
+        {message('Dismiss')}
       </button>
     </div>
   );

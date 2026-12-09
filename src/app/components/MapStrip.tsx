@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { type SeqDocument } from '@/core';
+import { message } from '@/i18n/messages';
 import { assignLanes, sansFontOf } from '@/view/linear';
 import { NO_OVERLAY, overlayLanes } from '@/view/overlay';
 import { renderRibbon } from '@/view/ribbon/renderRibbon';
@@ -103,7 +104,7 @@ export function MapStrip({ doc, height, fixed = false }: Props) {
         className="map-strip__canvas"
         style={{ width, height }}
         role="img"
-        aria-label={`Map strip of ${doc.name}`}
+        aria-label={message('Map strip of {0}', [doc.name])}
       />
     </div>
   );

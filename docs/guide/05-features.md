@@ -18,6 +18,15 @@ of a circular sequence.
 
 - **Click** a row to select the feature. Both views scroll to it and
   highlight its bases.
+- On desktop, **right-click** a feature bar in Sequence, or an arc or label
+  in Map, and choose **Edit Feature**. For a primer binding site already
+  annotated on the document, choose **Edit Primer**. Both open the existing
+  editor in Features. Right-click alone does not change the selection, and
+  blank space and temporary previews do not offer an edit action.
+  Where annotations overlap, right-click the lane of the one you want.
+  If several annotations share one drawing, the menu targets the same
+  annotation a click selects; to edit a different member, use its row in
+  Features.
 - The selected row gets **Rename**, **Edit** and **Remove** buttons, and
   **Remove all N _type_** (`Remove all 14 mRNA`) when the document has more
   than one feature of that type: it removes every one of them, those of a

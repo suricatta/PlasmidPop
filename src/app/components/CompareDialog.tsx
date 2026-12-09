@@ -7,6 +7,7 @@ import {
   isUnchanged,
   isIdentityAlignment,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { describeAlignment } from '../compare';
@@ -101,14 +102,14 @@ export function CompareDialog() {
           What this document has that <strong>{name}</strong> does not, in this document’s own
           coordinates.{' '}
           {source.kind === 'file' || source.kind === 'clone'
-            ? 'Neither file is changed, and nothing was opened or stored.'
-            : 'Neither document is changed.'}
+            ? message('Neither file is changed, and nothing was opened or stored.')
+            : message('Neither document is changed.')}
         </p>
 
         {checksums?.mine != null && checksums.theirs != null && (
           <dl className="compare-checksums">
             <div>
-              <dt>{current.name === '' ? 'This document' : current.name}</dt>
+              <dt>{current.name === '' ? message('This document') : current.name}</dt>
               <dd>
                 <code>{checksums.mine.text}</code>
               </dd>
@@ -159,7 +160,7 @@ export function CompareDialog() {
           <button
             type="button"
             className="button"
-            data-tip="Open the other side in its own tab"
+            data-tip={message('Open the other side in its own tab')}
             onClick={() => {
               analytics.track('compare', 'open-other', source.kind);
               editorStore.dismissComparison();
@@ -169,7 +170,7 @@ export function CompareDialog() {
               else void openFile(source.file);
             }}
           >
-            {source.kind === 'tab' ? `Go to ${name}` : `Open ${name}`}
+            {source.kind === 'tab' ? message('Go to {0}', [name]) : message('Open {0}', [name])}
           </button>
           <button
             type="button"
@@ -180,7 +181,7 @@ export function CompareDialog() {
               editorStore.markComparedInViews(name, other);
             }}
           >
-            Mark in the views
+            {message('Mark in the views')}
           </button>
           <button
             ref={closeRef}
@@ -190,7 +191,7 @@ export function CompareDialog() {
               editorStore.dismissComparison();
             }}
           >
-            Close
+            {message('Close')}
           </button>
         </div>
       </div>

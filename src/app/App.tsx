@@ -1,6 +1,9 @@
-import { type DragEvent, type ReactNode, useLayoutEffect, useState } from 'react';
+import { type DragEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { type SeqDocument, hasTool } from '@/core';
+import { isTauriDesktop } from '@/desktop/bridge';
+import { useLanguage } from '@/i18n/language';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { Bench } from './components/Bench';
 import { CircularMapView } from './components/CircularMapView';
@@ -91,6 +94,10 @@ const WORKSPACES: Readonly<
 };
 
 export function App() {
+  const language = useLanguage();
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const {
     history,
     view: chosenView,
@@ -99,6 +106,7 @@ export function App() {
     layout,
     sidebarOpen,
     front,
+    fileLibraryDialog,
     workspace: workspaceKind,
   } = useEditorState();
   const doc = history?.present ?? null;
@@ -126,8 +134,41 @@ export function App() {
   const [dragging, setDragging] = useState(false);
   // The two layouts divide different axes, so each keeps its own fraction and
   // the splitter has to know which one is on screen.
-  const stackedViews = useMediaQuery(VIEWS_STACKED_QUERY);
+  const viewportStacksViews = useMediaQuery(VIEWS_STACKED_QUERY);
   const stackedSidebar = useMediaQuery(SIDEBAR_STACKED_QUERY);
+  const appRef = useRef<HTMLDivElement>(null);
+  const [desktopWidth, setDesktopWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const app = appRef.current;
+    if (!isTauriDesktop() || app === null || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry !== undefined && entry.contentRect.width > 0) {
+        setDesktopWidth(Math.round(entry.contentRect.width));
+      }
+    });
+    observer.observe(app);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  const sidebarWidth =
+    desktopWidth === null
+      ? layout.sidebarWidth
+      : Math.min(
+          layout.sidebarWidth,
+          Math.max(MIN_SIDEBAR_PX, desktopWidth - MIN_EDITOR_PX - SPLITTER_SIZE),
+        );
+  // In the desktop shell, the document does not get the whole viewport.
+  // Stack the views (and switch the workspaces to their full layout) based on
+  // the room left by the Files panel, not the outer window alone.
+  const stackedViews =
+    viewportStacksViews ||
+    (desktopWidth !== null &&
+      (desktopWidth <= 1000 ||
+        (!workspace &&
+          sidebarOpen &&
+          !stackedSidebar &&
+          desktopWidth - sidebarWidth < MIN_MAP_PX + MIN_SEQUENCE_PX + 2 * SPLITTER_SIZE)));
   // On a phone the panes give way to one at a time (`PhoneShell`); the
   // toolbar and the document tabs above it cut themselves down on their own.
   const phone = useMediaQuery(PHONE_QUERY);
@@ -143,6 +184,8 @@ export function App() {
   const percent = Math.round(split * 100);
   const tracks = `${split}fr ${SPLITTER_SIZE}px ${1 - split}fr`;
 
+  const filesHome = (front !== 'bench' || phone) && doc === null && !opening;
+
   // A drop target inside the app (the Align box, the REBASE import) claims
   // its drop with preventDefault; only unclaimed drops open a tab.
   const onDrop = (e: DragEvent<HTMLDivElement>): void => {
@@ -156,6 +199,7 @@ export function App() {
 
   return (
     <div
+      ref={appRef}
       className={`app${dragging ? ' app--dragging' : ''}`}
       onDragOver={(e) => {
         // Only files open a tab; a document tab being dragged along the
@@ -180,7 +224,7 @@ export function App() {
         <main className="app__main app__main--empty">
           {opening ? (
             <p className="empty empty--opening" role="status">
-              Opening the shared sequence…
+              {message('Opening the shared sequence…')}
             </p>
           ) : (
             <EmptyState />
@@ -228,7 +272,10 @@ export function App() {
               ? {
                   // The workspace in the sidebar's column, widened, with a
                   // splitter of its own; the sidebar is its rail alone (item 107).
-                  gridTemplateColumns: `minmax(0, 1fr) ${SPLITTER_SIZE}px ${layout.workspaceWidth}px auto`,
+                  gridTemplateColumns:
+                    desktopWidth === null
+                      ? `minmax(0, 1fr) ${SPLITTER_SIZE}px ${layout.workspaceWidth}px auto`
+                      : `minmax(${MIN_WORKSPACE_MAP_PX}px, 1fr) ${SPLITTER_SIZE}px minmax(${MIN_WORKSPACE_PX}px, ${layout.workspaceWidth}px) auto`,
                 }
               : stackedSidebar
                 ? {
@@ -241,7 +288,7 @@ export function App() {
                     // Collapsed, the sidebar is its tab rail alone and there is
                     // nothing to drag, so the splitter's track goes with it.
                     gridTemplateColumns: sidebarOpen
-                      ? `minmax(0, 1fr) ${SPLITTER_SIZE}px ${layout.sidebarWidth}px`
+                      ? `minmax(0, 1fr) ${SPLITTER_SIZE}px ${sidebarWidth}px`
                       : 'minmax(0, 1fr) auto',
                   }
           }
@@ -273,7 +320,7 @@ export function App() {
               {view === 'both' && (
                 <Splitter
                   axis={stackedViews ? 'y' : 'x'}
-                  label="Resize the map and the sequence"
+                  label={message('Resize the map and the sequence')}
                   minBefore={MIN_MAP_PX}
                   minAfter={stackedViews ? MIN_SEQUENCE_HEIGHT_PX : MIN_SEQUENCE_PX}
                   value={percent}
@@ -307,7 +354,7 @@ export function App() {
             <>
               <Splitter
                 axis="x"
-                label={`Resize the ${WORKSPACES[kind].label} workspace`}
+                label={message('Resize the {0} workspace', [localizeLabel(WORKSPACES[kind].label)])}
                 minBefore={MIN_WORKSPACE_MAP_PX}
                 minAfter={MIN_WORKSPACE_PX}
                 value={layout.workspaceWidth}
@@ -335,13 +382,13 @@ export function App() {
           {!workspace && sidebarOpen && !stackedSidebar && (
             <Splitter
               axis="x"
-              label="Resize the sidebar"
+              label={message('Resize the sidebar')}
               minBefore={MIN_EDITOR_PX}
               minAfter={MIN_SIDEBAR_PX}
-              value={layout.sidebarWidth}
+              value={sidebarWidth}
               min={MIN_SIDEBAR_PX}
               max={900}
-              valueText={`The sidebar is ${layout.sidebarWidth} pixels wide`}
+              valueText={`The sidebar is ${sidebarWidth} pixels wide`}
               onMove={(before, extent) => {
                 editorStore.setLayout({ sidebarWidth: clampSidebarWidth(extent - before) });
               }}
@@ -356,7 +403,7 @@ export function App() {
           {sidebarOpen && stackedSidebar && (
             <Splitter
               axis="y"
-              label="Resize the sidebar"
+              label={message('Resize the sidebar')}
               minBefore={MIN_EDITOR_HEIGHT_PX}
               minAfter={MIN_SIDEBAR_HEIGHT_PX}
               value={layout.sidebarHeightStacked}
@@ -381,6 +428,8 @@ export function App() {
           <Sidebar doc={doc} />
         </main>
       )}
+      {/* The Files home hosts the dialog when visible, using its live listing. */}
+      {isTauriDesktop() && fileLibraryDialog && !filesHome && <EmptyState dialogOnly />}
       <StatusBar doc={doc} />
       <SaveReviewDialog />
       <ImportSummaryDialog />

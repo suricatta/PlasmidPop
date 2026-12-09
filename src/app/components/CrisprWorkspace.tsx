@@ -1,4 +1,5 @@
 import type { SeqDocument } from '@/core';
+import { localizeLabel } from '@/i18n/messages';
 
 import { type CrisprPage, crisprWorkspace } from '../crisprWorkspace';
 import { useEditorState } from '../state/useEditorStore';
@@ -88,8 +89,8 @@ export function CrisprWorkspace({ doc, layout = 'split' }: Props) {
       layout={layout}
       pages={crisprWorkspace.pages.map((p) => ({
         id: p,
-        label: LABELS[p],
-        heading: HEADINGS[p],
+        label: localizeLabel(LABELS[p]),
+        heading: localizeLabel(HEADINGS[p]),
         icon: ICONS[p],
         badge: badge(p),
       }))}

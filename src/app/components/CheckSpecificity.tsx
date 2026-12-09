@@ -1,4 +1,5 @@
 import { type SeqDocument } from '@/core/document/seqDocument';
+import { message } from '@/i18n/messages';
 import { type Range } from '@/core/range/range';
 
 import { analytics } from '../analytics';
@@ -50,7 +51,7 @@ export function CheckSpecificity({ pair, doc, sites, forwardOnBottom = false, ti
         analytics.track('primers', 'primer-blast');
       }}
     >
-      Check specificity…
+      {message('Check specificity…')}
     </a>
   );
 }

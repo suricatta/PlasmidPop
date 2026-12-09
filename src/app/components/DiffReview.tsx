@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { type DiffHunk, type DocumentDiff, type SeqDocument, diffHunks, hasTool } from '@/core';
+import { message } from '@/i18n/messages';
 import { type ChangeTarget, ghostFeatures } from '@/view/circular';
 
 import { analytics } from '../analytics';
@@ -149,7 +150,7 @@ export function DiffReview({ doc, baseline, diff }: Props) {
       )}
       {featureRows.length > 0 && (
         <div className="save-review__features">
-          <h3 className="save-review__heading">Features</h3>
+          <h3 className="save-review__heading">{message('Features')}</h3>
           <ul>
             {featureRows.map((row) => (
               <li key={row.key} data-review-line={row.key} className={lit(row.key).trim()}>

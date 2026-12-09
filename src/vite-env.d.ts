@@ -3,6 +3,9 @@
 /** The release this build is, from package.json (`define` in vite.config.ts). */
 declare const __APP_VERSION__: string;
 
+/** Windows port version, from the Tauri configuration. */
+declare const __DESKTOP_VERSION__: string;
+
 /** The day this build was made, YYYY-MM-DD (`define` in vite.config.ts, #459). */
 declare const __BUILD_DATE__: string;
 

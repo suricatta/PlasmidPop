@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { type SeqDocument, supportsNickPairs, supportsPrimeEditing } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { type CrisprPage, openCrisprWorkspace, takeCrisprFocusRequest } from '../crisprWorkspace';
 import { useEditorState } from '../state/useEditorStore';
@@ -103,7 +104,7 @@ export function CrisprPanel({ doc }: Props) {
                         addGuideAsFeature(g);
                       }}
                     >
-                      Add as feature
+                      {message('Add as feature')}
                     </button>
                     <button
                       type="button"
@@ -115,7 +116,7 @@ export function CrisprPanel({ doc }: Props) {
                         open('guides');
                       }}
                     >
-                      Details ›
+                      {message('Details ›')}
                     </button>
                   </div>
                 )}
@@ -135,7 +136,7 @@ export function CrisprPanel({ doc }: Props) {
             open();
           }}
         >
-          Open CRISPR workspace ›
+          {message('Open CRISPR workspace ›')}
         </button>
         {nuclease !== null && supportsNickPairs(nuclease) && (
           <button
@@ -146,7 +147,7 @@ export function CrisprPanel({ doc }: Props) {
               open('pairs');
             }}
           >
-            Paired nickases ›
+            {message('Paired nickases ›')}
           </button>
         )}
         {nuclease !== null && supportsPrimeEditing(nuclease) && (
@@ -158,7 +159,7 @@ export function CrisprPanel({ doc }: Props) {
               open('prime');
             }}
           >
-            Prime editing ›
+            {message('Prime editing ›')}
           </button>
         )}
       </div>

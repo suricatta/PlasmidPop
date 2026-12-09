@@ -1,4 +1,12 @@
-import { type SeqFragment, fragmentToJSON, parseFragmentJSON } from '@/core';
+import {
+  type Range,
+  type SeqDocument,
+  type SeqFragment,
+  extractRange,
+  fragmentFromRange,
+  fragmentToJSON,
+  parseFragmentJSON,
+} from '@/core';
 
 /**
  * Clipboard type carrying a fragment with its features. Browsers keep custom
@@ -106,6 +114,16 @@ export function copyText(text: string): void {
 export function copyFragment(fragment: SeqFragment): void {
   copyText(fragment.sequence);
   lastCopied = fragment;
+}
+
+export function copySelectionFragment(doc: SeqDocument, selection: Range, reverse = false): void {
+  if (!reverse) {
+    copyFragment(fragmentFromRange(doc, selection));
+  } else if (!doc.isProtein) {
+    // Extract first so a wrapped range is linearized before its bases and annotations flip.
+    const selected = extractRange(doc, selection).reverseComplement();
+    copyFragment(fragmentFromRange(selected, { start: 0, end: selected.length }));
+  }
 }
 
 function copyBySelection(text: string): void {

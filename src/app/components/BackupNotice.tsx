@@ -1,3 +1,5 @@
+import { message } from '@/i18n/messages';
+
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
 
@@ -15,7 +17,7 @@ export function BackupNotice() {
           editorStore.dismissBackupNotice();
         }}
       >
-        Got it
+        {message('Got it')}
       </button>
     </div>
   );

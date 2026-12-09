@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { type AlignmentMode, type SeqDocument, qualityOfError } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { batchLine, formatErrorRate } from '../alignSummary';
 import { type AlignPage, alignWorkspace } from '../alignWorkspace';
@@ -107,13 +108,13 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
   return (
     <WorkspaceShell
       doc={doc}
-      name="Align"
-      title="Align"
+      name={localizeLabel('Align')}
+      title={localizeLabel('Align')}
       layout={layout}
       pages={alignWorkspace.pages.map((p) => ({
         id: p,
-        label: LABELS[p],
-        heading: HEADINGS[p],
+        label: localizeLabel(LABELS[p]),
+        heading: localizeLabel(HEADINGS[p]),
         icon: ICONS[p],
         badge: badge(p),
       }))}
@@ -162,7 +163,7 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
             }}
           />
           <fieldset className="panel__group">
-            <legend>Options</legend>
+            <legend>{message('Options')}</legend>
             {docRead !== null && record?.read === undefined && (
               <label
                 className="toggle"
@@ -180,10 +181,10 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
             )}
             <div className="panel__controls">
               <label className="panel__field panel__field--row">
-                <span>Mode</span>
+                <span>{message('Mode')}</span>
                 <select
                   className="panel__select"
-                  aria-label="Alignment mode"
+                  aria-label={message('Alignment mode')}
                   value={align.mode}
                   onChange={(e) => {
                     align.setPickedMode(e.target.value as AlignmentMode);
@@ -267,7 +268,7 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
             <fieldset
               className={`align-results${stale ? ' align-results--stale' : ''}`}
               disabled={stale}
-              aria-label="Alignment results"
+              aria-label={message('Alignment results')}
             >
               {showBatch && batch !== null && (
                 <div className="panel__section">
@@ -352,14 +353,14 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
                   className="align-progress__bar"
                   value={session.progress}
                   max={1}
-                  aria-label="Assembly progress"
+                  aria-label={message('Assembly progress')}
                 />
                 <button
                   type="button"
                   className="button button--quiet button--small"
                   onClick={align.cancel}
                 >
-                  Cancel
+                  {message('Cancel')}
                 </button>
               </>
             )}
@@ -373,7 +374,7 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
                 <span>Insert size</span>
                 <input
                   className="panel__input panel__input--number"
-                  aria-label="Insert size in bases"
+                  aria-label={message('Insert size in bases')}
                   inputMode="numeric"
                   placeholder="unknown"
                   value={align.insertSize}
@@ -435,14 +436,14 @@ export function AlignWorkspace({ doc, layout = 'split' }: Props) {
           {session.error !== null && <p className="panel__error">{session.error}</p>}
           {assembly !== null && assemblyStale && (
             <p className="panel__note align-stale-note" role="status">
-              Input changed, assemble again.
+              {message('Input changed, assemble again.')}
             </p>
           )}
           {assembly !== null && (
             <fieldset
               className={`align-results${assemblyStale ? ' align-results--stale' : ''}`}
               disabled={assemblyStale}
-              aria-label="Assembly results"
+              aria-label={message('Assembly results')}
             >
               <AssemblyResult
                 assembly={assembly.assembly}

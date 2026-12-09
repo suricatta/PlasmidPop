@@ -337,8 +337,11 @@ single- or double-stranded, so nothing here does either, and it opens linear.
 
 ## Opening several files, or a ZIP
 
-**File ▸ Open file…** takes several files at once (select them in the picker), and
-so does dropping them on the window. Each sequence opens in a tab of its own,
+On desktop, **New / Import ▸ Open local file…** takes several files at once
+(select them in the picker). In the browser, use **File ▸ Open file…**. You can
+also drop files on the window. **Open workspace folder…** in the expanded
+desktop sidebar sets the folder shown in its local file tree instead.
+Each sequence opens in a tab of its own,
 and one summary says how many documents opened, which files were skipped and
 why, and any warnings the reader had about each record.
 
@@ -365,8 +368,9 @@ a single file over 64 MB inside one is skipped. Detect features on open
 
 ## Opening a record from NCBI
 
-**File ▸ Open from NCBI…** (or **From NCBI…** in the toolbar when nothing is
-open) fetches a gene by its name, or a GenBank record by its accession
+**New / Import ▸ Get from NCBI…** on desktop opens the existing NCBI dialog.
+In the browser, use **File ▸ Open from NCBI…** (or toolbar **From NCBI…** when
+nothing is open). The dialog can fetch a gene by its name or a GenBank record by its accession
 number, so a published plasmid, gene or protein opens without downloading
 it first. The dialog opens on **Gene** (or on whichever of the two you used
 last); **Accession** at the top switches to an accession.
@@ -518,9 +522,13 @@ nothing has been typed into gives its tab up to the next file you open.
   included; the work stays in this browser either way. The **×** on a tab and
   `Alt+W` close without asking.
   The menus have no keyboard shortcut of their own beyond `Alt+W`.
-- The **Files** tab at the left is the start screen with the recent files;
-  the logo and **File ▸ Show files** go there too. The other tabs stay open
-  behind it, and entries that are open in a tab are marked **open**.
+- The logo, **File ▸ Show files**, and the browser's **Files** tab open the
+  start screen with the recent files. The other tabs stay open behind it, and
+  entries that are open in a tab are marked **open**.
+- On PlasmidPop Desktop, **File library** (**文件库**) in the left sidebar opens
+  **All files** directly. It shows the files stored in PlasmidPop, not the
+  contents of the workspace folder. Closing the dialog leaves the current tab
+  selected; opening a file switches to that file's tab.
 - A tab in _italics_ is an [unkept document](#unkept-documents): something
   the program made for you, which is removed after a while unless you keep it.
 - **+** at the right of the strip starts a new sequence, like **New**.
@@ -978,7 +986,7 @@ when you close its tab, and again when you leave the page, so a closed tab
 or a crash loses nothing: reopen a closed tab from **Recent files** and its
 last edit is there. Its undo history is written with it, so undo and
 redo still work after a reload. On the
-start screen (the **Files** tab), **Recent files** lists the six most recent of
+start screen, **Recent files** lists the six most recent of
 these documents with size, topology, feature count and when they were last
 changed; **Browse all files…** under it, shown whenever anything is stored, lists
 the rest as well (see below). Opening the

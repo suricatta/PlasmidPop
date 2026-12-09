@@ -8,6 +8,7 @@ import {
   describeHost,
   formatSpan,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { copiesOnShelf } from '../shelfPieces';
 import { editorStore } from '../state/editorStore';
@@ -76,15 +77,20 @@ function AddButton({
           setAdded(true);
         }}
       >
-        {added ? 'Added ✓' : onShelf > 0 ? 'Add again' : 'Add'}
+        {added ? 'Added ✓' : onShelf > 0 ? message('Add again') : message('Add')}
       </button>
       <span className="visually-hidden" aria-live="polite">
-        {added ? `${fragment.sequence.length.toLocaleString()} bp fragment added to the shelf` : ''}
+        {added
+          ? message('{0} bp fragment added to the shelf', [
+              fragment.sequence.length.toLocaleString(),
+            ])
+          : ''}
       </span>
       {onShelf > 0 && (
         <span className="fragment__shelved" data-tip="Copies of this fragment on the shelf">
           {' '}
-          On shelf{onShelf > 1 ? ` ×${String(onShelf)}` : ''}
+          {message('On shelf')}
+          {onShelf > 1 ? ` ×${String(onShelf)}` : ''}
         </span>
       )}
     </>
@@ -126,7 +132,7 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
   return (
     <div className="dig-frag">
       {!ready ? (
-        <p className="panel__note">Scanning for restriction sites…</p>
+        <p className="panel__note">{message('Scanning for restriction sites…')}</p>
       ) : enzymesUsed.length === 0 && blocked.ticked > 0 ? (
         <p className="panel__note panel__note--warn">
           Every site of {blocked.enzymes.join(', ')} in {doc.name} is blocked by its{' '}
@@ -142,8 +148,9 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
         </p>
       ) : (
         <p className="panel__note" role="status">
-          {total === 1 ? '1 fragment' : `${total.toLocaleString()} fragments`}
-          {partial ? ' a partial digest can give' : ''}, largest first
+          {total === 1 ? message('1 fragment') : message('{0} fragments', [total.toLocaleString()])}
+          {partial ? ' a partial digest can give' : ''}
+          {message(', largest first')}
           {total > listed.length
             ? ` (the ${listed.length.toLocaleString()} that miss the fewest sites shown)`
             : ''}
@@ -164,20 +171,22 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
               setPicked(null);
             }}
           />
-          Partial digest
+          {message('Partial digest')}
         </label>
       )}
       {enzymesUsed.length > 0 && blocked.sites > 0 && (
         <p className="panel__note panel__note--quiet">
-          {blocked.sites === 1 ? '1 site' : `${blocked.sites.toLocaleString()} sites`} of{' '}
-          {blocked.enzymes.join(', ')} {blocked.sites === 1 ? 'is' : 'are'} left out: {doc.name} is{' '}
-          {describeHost(doc.methylation)}, and its methylation blocks{' '}
+          {blocked.sites === 1 ? '1 site' : message('{0} sites', [blocked.sites.toLocaleString()])}{' '}
+          of {blocked.enzymes.join(', ')} {blocked.sites === 1 ? 'is' : 'are'} left out: {doc.name}{' '}
+          is {describeHost(doc.methylation)}, and its methylation blocks{' '}
           {blocked.sites === 1 ? 'it' : 'them'}.
         </p>
       )}
       {!showCutSites && enzymesUsed.length > 0 && (
         <p className="panel__note">
-          Cut sites are hidden in the views; this digest follows the ticks, not that toggle.
+          {message(
+            'Cut sites are hidden in the views; this digest follows the ticks, not that toggle.',
+          )}
         </p>
       )}
       {listed.length > 0 && (
@@ -188,7 +197,7 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
                 <th className="wst__th wst__n" data-tip="Largest first">
                   #
                 </th>
-                <th className="wst__th wst__n">Length</th>
+                <th className="wst__th wst__n">{message('Length')}</th>
                 <th className="wst__th" data-tip="Bases of the sequence, first to last">
                   Span
                 </th>
@@ -212,7 +221,7 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
                 >
                   Right end
                 </th>
-                <th className="wst__th">Features</th>
+                <th className="wst__th">{message('Features')}</th>
                 <th className="wst__th" aria-label="Shelf" />
               </tr>
             </thead>
@@ -298,7 +307,7 @@ export function DigestFragments({ doc }: { readonly doc: SeqDocument }) {
             editorStore.showBench('link');
           }}
         >
-          Open the Bench ›
+          {message('Open the Bench ›')}
         </button>
       </div>
     </div>

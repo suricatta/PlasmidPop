@@ -1,3 +1,5 @@
+import { message } from '@/i18n/messages';
+
 import { type RebaseImportSummary, persistence } from '../state/persistence';
 import { useEditorState } from '../state/useEditorStore';
 import { useFileImport } from '../useFileImport';
@@ -106,7 +108,7 @@ export function EnzymeImport({ onClose }: { readonly onClose?: () => void }) {
       {onClose !== undefined && (
         <p className="panel__buttons">
           <button type="button" className="button button--quiet button--small" onClick={onClose}>
-            Close
+            {message('Close')}
           </button>
         </p>
       )}

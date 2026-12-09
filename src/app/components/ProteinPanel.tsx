@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { type SeqDocument, formatSpan, isEmptyRange, proteinProperties } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { useEditorState } from '../state/useEditorStore';
 import { BackTranslate } from './BackTranslate';
@@ -38,8 +39,8 @@ export function ProteinPanel({ doc }: Props) {
       <div className="panel">
         <p className="panel__note">
           {hasSelection
-            ? 'The selection holds no residues.'
-            : 'Type or paste a protein sequence to see its properties.'}
+            ? message('The selection holds no residues.')
+            : message('Type or paste a protein sequence to see its properties.')}
         </p>
       </div>
     );
@@ -68,9 +69,9 @@ export function ProteinPanel({ doc }: Props) {
       <p className="panel__note panel__note--quiet">
         {hasSelection
           ? `Of the ${p.length.toLocaleString()} residues selected, ${formatSpan(selection, doc.length)}.`
-          : 'Of the whole protein. Select residues for the properties of just those.'}
+          : message('Of the whole protein. Select residues for the properties of just those.')}
       </p>
-      <dl className="protein-facts" aria-label="Protein properties">
+      <dl className="protein-facts" aria-label={message('Protein properties')}>
         {facts.map(([term, value]) => (
           <div key={term}>
             <dt>{term}</dt>
@@ -97,7 +98,7 @@ export function ProteinPanel({ doc }: Props) {
           measured another way.
         </p>
       )}
-      <h3 className="panel__heading">Composition</h3>
+      <h3 className="panel__heading">{message('Composition')}</h3>
       <table className="protein-composition">
         <tbody>
           {composition.map(([code, n]) => (

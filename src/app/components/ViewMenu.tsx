@@ -1,3 +1,5 @@
+import { localizeLabel, message } from '@/i18n/messages';
+
 import { analytics } from '../analytics';
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
@@ -24,17 +26,20 @@ export function ViewMenu() {
       <button
         type="button"
         className="button"
-        data-tip={`View: ${current.label}. Click to choose; ${viewKey} steps through the three`}
-        aria-label={`View: ${current.label}`}
+        data-tip={message('View: {0}. Click to choose; {1} steps through the three', [
+          localizeLabel(current.label),
+          viewKey,
+        ])}
+        aria-label={message('View: {0}', [localizeLabel(current.label)])}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        <ToolbarContent icon={current.icon}>{current.label}</ToolbarContent>{' '}
+        <ToolbarContent icon={current.icon}>{localizeLabel(current.label)}</ToolbarContent>{' '}
         <span className="button__caret">▾</span>
       </button>
       {open && (
-        <div className="menu__list" role="menu" aria-label="View">
+        <div className="menu__list" role="menu" aria-label={message('View')}>
           {VIEWS.map(({ mode, label }) => (
             <button
               key={mode}
@@ -48,12 +53,15 @@ export function ViewMenu() {
                 editorStore.setView(mode);
               }}
             >
-              <span>{label}</span>
+              <span>{localizeLabel(label)}</span>
               <span className="menu__shortcut">{view === mode ? '✓' : ''}</span>
             </button>
           ))}
           <div className="menu__separator" />
-          <p className="view-menu__note">{viewKey} steps through the three</p>
+          <p className="view-menu__note">
+            {viewKey}
+            {' ' + message('steps through the three')}
+          </p>
         </div>
       )}
     </div>

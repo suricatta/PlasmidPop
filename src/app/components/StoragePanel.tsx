@@ -11,6 +11,7 @@ import {
   persistenceSentence,
   structureCacheStats,
 } from '@/storage';
+import { message } from '@/i18n/messages';
 
 import { backUpAll, pickBackupAndRestore } from '../backup';
 import { openGuide } from '../help/openGuide';
@@ -112,20 +113,23 @@ export function StoragePanel({ documents, onChanged }: Props) {
     standalone: installed(),
   });
   return (
-    <section className="recent storage-status" aria-label="Storage and backup">
-      <h2 className="recent__title">Storage and backup</h2>
+    <section className="recent storage-status" aria-label={message('Storage and backup')}>
+      <h2 className="recent__title">{message('Storage and backup')}</h2>
       <BackupNotice />
       <ul className="storage-status__list">
         <li>
           {status.documents === 0
-            ? 'No documents are stored in this browser.'
-            : `${status.documents.toLocaleString()} ${status.documents === 1 ? 'document is' : 'documents are'} stored in this browser.`}{' '}
+            ? message('No documents are stored in this browser.')
+            : message('{0} {1} stored in this browser.', [
+                status.documents.toLocaleString(),
+                status.documents === 1 ? 'document is' : 'documents are',
+              ])}{' '}
           {persistenceSentence(persisted, webkit)}
         </li>
         <li>
           {status.lastBackupAt === null
-            ? 'Never backed up.'
-            : `Last backup: ${whenText(status.lastBackupAt)}.`}
+            ? message('Never backed up.')
+            : message('Last backup: {0}.', [whenText(status.lastBackupAt)])}
           {status.documents > 0 &&
             status.unbackedUp > 0 &&
             status.lastBackupAt !== null &&
@@ -133,15 +137,17 @@ export function StoragePanel({ documents, onChanged }: Props) {
         </li>
         {cache.models > 0 && (
           <li>
-            {cache.models.toLocaleString()} protein {cache.models === 1 ? 'model' : 'models'} (
-            {mb(cache.bytes)}) from the AlphaFold DB {cache.models === 1 ? 'is' : 'are'} kept in
-            this browser so they open offline. They are public data, not in a backup.{' '}
+            {cache.models.toLocaleString()}
+            {' ' + message('protein') + ' '}
+            {cache.models === 1 ? 'model' : 'models'} ({mb(cache.bytes)}) from the AlphaFold DB{' '}
+            {cache.models === 1 ? 'is' : 'are'} kept in this browser so they open offline. They are
+            public data, not in a backup.{' '}
             <button
               type="button"
               className="button button--quiet button--small"
               onClick={cache.clear}
             >
-              Clear cached models
+              {message('Clear cached models')}
             </button>
           </li>
         )}
@@ -168,7 +174,7 @@ export function StoragePanel({ documents, onChanged }: Props) {
             void backUpAll().then(onChanged);
           }}
         >
-          Back up all documents…
+          {message('Back up all documents…')}
         </button>
         <button
           type="button"
@@ -177,7 +183,7 @@ export function StoragePanel({ documents, onChanged }: Props) {
             void pickBackupAndRestore().then(onChanged);
           }}
         >
-          Restore from backup…
+          {message('Restore from backup…')}
         </button>
         <button
           type="button"
@@ -186,7 +192,7 @@ export function StoragePanel({ documents, onChanged }: Props) {
             openGuide('02-files#local-storage-and-recent-files');
           }}
         >
-          What this means
+          {message('What this means')}
         </button>
       </div>
     </section>

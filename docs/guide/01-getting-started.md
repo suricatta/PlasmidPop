@@ -13,7 +13,7 @@ the [source](https://github.com/BooneAndrewsLab/PlasmidPop) is on GitHub.
 
 ## Tutorials
 
-The start page, the first thing you see with nothing open, has four buttons
+In the browser, the start page has four buttons
 for getting going (**Open example**, **New sequence**, **From NCBI** and
 **Align several**), then a **New here?** row with a **Tutorials** button and
 a **User guide** button, so you do not have to find the **?** button first.
@@ -57,30 +57,40 @@ other iOS browsers use the same engine.
 
 Any of these gets you a sequence on screen:
 
+On **PlasmidPop Desktop**, start with **New / Import** in the left sidebar.
+The **+** button opens the same menu when the sidebar is folded. Choose
+**New sequence**, **Open local file…**, **Get from NCBI…**, or **Open example**.
+**Open workspace folder…**, below the menu when the sidebar is expanded,
+sets the folder to browse; it doesn't open a sequence by itself. The toolbar
+**File** menu is for actions such as saving, exporting and comparing an open
+document.
+
 - **Drop a file** anywhere on the page. GenBank, GenPept, FASTA, SnapGene
   `.dna`, `.prot` and `.rna`, AB1 and FASTQ files are recognised by their content, so the
   extension does not matter much.
   (A file dropped on the [Align](11-align.md) box or the enzyme import is
   read there instead of opening a tab.)
-- **Open file** in the toolbar (or **File ▸ Open file…** once a document is
-  open) shows the usual file picker.
+- In the browser, **Open file** in the toolbar (or **File ▸ Open file…** once
+  a document is open) shows the usual file picker.
 - **Paste** (`Ctrl+V`) a GenBank record, a FASTA record, bare bases or bare
   protein residues while nothing is open. A record opens as such; bare
   letters become a new untitled sequence, DNA or protein as they read.
-- **New** asks for the new sequence's **Name** and whether it is **Linear**,
+- **New sequence** (also called **New** in the browser toolbar) asks for the
+  sequence's **Name** and whether it is **Linear**,
   **Circular** or a **Protein**, then opens it empty with the cursor placed,
   so you can type straight away. `Enter` takes "Untitled" and the topology you chose
   last; `Escape` opens nothing.
-- **From NCBI…** in the toolbar (or **File ▸ Open from NCBI…**) fetches a
+- **Get from NCBI…** (in the browser, **From NCBI…** in the toolbar or
+  **File ▸ Open from NCBI…**) opens a dialog to fetch a
   GenBank record by its accession number, such as `L09137`, or a protein's
   GenPept record, such as `NP_000509`; see
   [Opening a record from NCBI](02-files.md#opening-a-record-from-ncbi).
-- **Open example** loads pBR322 (4,361 bp, circular) to look around. It is
-  the filled button on the start screen, beside **New sequence**,
-  **From NCBI** and **Align several**.
+- **Open example** loads pBR322 (4,361 bp, circular) to look around. In the
+  browser it is the filled button on the start screen.
 
 Each document opens in its own tab under the toolbar, so several can be open
-at once; the **Files** tab is the start screen. Files opened earlier appear
+at once. The PlasmidPop logo opens the start screen, as does the **Files** tab
+in the browser. Files opened earlier appear
 there under **Recent files** (the latest six; **Browse all files…** searches
 and sorts everything stored), where they can be reopened, renamed or removed,
 and a removal can be undone for a few seconds. What the program makes along
@@ -97,9 +107,19 @@ goes after 30 days unless you keep it. See [Files and storage](02-files.md).
   **Format** and **Edits** menus, and the **?** button that opens this
   guide. On a narrow or short window (a phone on its side) the three
   toggles are the first items of **Format** instead.
-- **Document tabs** (under the toolbar): **Files**, the
+- **Document tabs** (under the toolbar): **Files** (browser only), the
   [**Bench**](12-cloning.md#the-bench), then one tab per open document, and
   **+** for a new one. Tabs can be dragged into another order.
+- **Local workspace** (left, PlasmidPop Desktop only): **File library** (**文件库**)
+  opens **All files**, even when nothing is stored, without leaving the active
+  document. The folder controls below it manage files on disk.
+  Drag the right edge to resize the panel, or Tab to the separator and use
+  Left/Right, Page Up/Page Down, or Home/End. Double-click the separator to
+  reset its width. The arrow stays at the top-left when collapsing or expanding
+  the panel (`Ctrl+B` or `Cmd+B` also works). The narrow rail still has
+  **File library** and **New / Import** buttons. PlasmidPop remembers the width
+  and whether the panel was collapsed; a smaller window can temporarily limit
+  the width so the editor has room.
 - **Edit bar** (under the tabs): Add feature, Delete selection (a bin icon),
   Reverse complement, Style, Case, Set origin here, Make circular / linear
   and Find (a magnifier icon), and on a sticky-ended fragment Blunt (fill in)

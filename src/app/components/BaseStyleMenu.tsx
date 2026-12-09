@@ -9,6 +9,7 @@ import {
   CLEAR_BASE_STYLE,
   isEmptyRange,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { isUniformSize, sharedStyle } from '../baseStyleSelection';
@@ -81,7 +82,7 @@ function ColorPicker({
     };
   }, []);
   return (
-    <label className="menu__swatch" data-tip={`${label}: any colour`}>
+    <label className="menu__swatch" data-tip={message('{0}: any colour', [label])}>
       <input ref={ref} type="color" aria-label={label} defaultValue={value} />
     </label>
   );
@@ -132,12 +133,14 @@ function Swatches({
       <button
         type="button"
         className="button button--quiet button--small"
-        data-tip={`Take the ${kind === 'letters' ? 'colour' : 'highlight'} off the selected bases`}
+        data-tip={message('Take the {0} off the selected bases', [
+          kind === 'letters' ? 'colour' : 'highlight',
+        ])}
         onClick={() => {
           onPick(null);
         }}
       >
-        None
+        {message('None')}
       </button>
     </div>
   );
@@ -197,22 +200,23 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
         className="button button--small"
         disabled={!hasRange}
         aria-keyshortcuts={shortcut ? key : undefined}
-        data-tip={`Colour, highlight, bold or enlarge the selected bases (${key})`}
+        data-tip={message('Colour, highlight, bold or enlarge the selected bases ({0})', [key])}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
       >
-        Style <span className="button__caret">▾</span>
+        {message('Style') + ' '}
+        <span className="button__caret">▾</span>
       </button>
       {open && hasRange && (
         <div
           className={`menu__list menu__list--start${opens === 'up' ? ' menu__list--up' : ''}`}
           role="menu"
-          aria-label="Style of the bases"
+          aria-label={message('Style of the bases')}
         >
-          <p className="menu__group-label">Letters</p>
+          <p className="menu__group-label">{message('Letters')}</p>
           <Swatches
-            label="Letter colour"
+            label={message('Letter colour')}
             kind="letters"
             colors={LETTER_COLORS}
             current={shared.color}
@@ -220,9 +224,9 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
               style({ color });
             }}
           />
-          <p className="menu__group-label">Highlight</p>
+          <p className="menu__group-label">{message('Highlight')}</p>
           <Swatches
-            label="Highlight"
+            label={message('Highlight')}
             kind="highlight"
             colors={HIGHLIGHTS}
             current={shared.highlight}
@@ -241,12 +245,12 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
             }}
           >
             <span>
-              <b>Bold</b>
+              <b>{message('Bold')}</b>
             </span>
             <Tick on={shared.bold === true} />
           </button>
           <div className="menu__separator" />
-          <p className="menu__group-label">Size</p>
+          <p className="menu__group-label">{message('Size')}</p>
           <button
             type="button"
             role="menuitemradio"
@@ -256,7 +260,7 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
               style({ size: null });
             }}
           >
-            <span>Ordinary</span>
+            <span>{message('Ordinary')}</span>
             <Tick on={shared.size === undefined && isUniformSize(doc, selection)} />
           </button>
           {BASE_SIZES.map((size) => (
@@ -266,7 +270,7 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
               role="menuitemradio"
               aria-checked={shared.size === size}
               className="menu__item"
-              data-tip="Larger letters take more room, so their row holds fewer bases"
+              data-tip={message('Larger letters take more room, so their row holds fewer bases')}
               onClick={() => {
                 style({ size });
               }}
@@ -280,12 +284,12 @@ export function BaseStyleMenu({ doc, selection, opens = 'down', shortcut = true 
             type="button"
             role="menuitem"
             className="menu__item"
-            data-tip="Take every colour, highlight, bold and size off the selected bases"
+            data-tip={message('Take every colour, highlight, bold and size off the selected bases')}
             onClick={() => {
               style(CLEAR_BASE_STYLE);
             }}
           >
-            <span>Clear style</span>
+            <span>{message('Clear style')}</span>
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { type Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { type SeqDocument, formatLength } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import {
@@ -103,8 +104,10 @@ function RowMenu({
       <button
         type="button"
         className="history-panel__more"
-        aria-label={`Actions for ${label}`}
-        data-tip="Name this state, see what changed, mark changes since it, or open it as a document"
+        aria-label={message('Actions for {0}', [label])}
+        data-tip={message(
+          'Name this state, see what changed, mark changes since it, or open it as a document',
+        )}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
@@ -112,7 +115,7 @@ function RowMenu({
         ⋯
       </button>
       {open && (
-        <div className="menu__list" role="menu" aria-label={`Actions for ${label}`}>
+        <div className="menu__list" role="menu" aria-label={message('Actions for {0}', [label])}>
           {onBringBack !== undefined &&
             item(
               'Bring back',
@@ -229,14 +232,14 @@ export function HistoryPanel() {
     <div className="panel history-panel">
       {history !== null && <MadeFrom doc={history.present} />}
       <h3 className="panel__heading history-panel__heading">
-        Changes
+        {message('Changes')}
         <span className="panel__heading-note">
           {total === 0
-            ? 'none yet'
+            ? message('none yet')
             : total === 1
-              ? '1 change'
-              : `${total.toLocaleString()} changes`}
-          {undoneCount > 0 && `, ${undoneCount.toLocaleString()} undone`}
+              ? message('1 change')
+              : message('{0} changes', [total.toLocaleString()])}
+          {undoneCount > 0 && message(', {0} undone', [undoneCount.toLocaleString()])}
         </span>
         <span className="history-panel__actions">
           {anyNamed && (
@@ -249,32 +252,33 @@ export function HistoryPanel() {
                 setNamedOnly((v) => !v);
               }}
             >
-              Named only
+              {message('Named only')}
             </button>
           )}
           <button
             type="button"
             className="button button--small history-panel__latest"
             disabled={undoneCount === 0}
-            data-tip="Redo every undone change"
+            data-tip={message('Redo every undone change')}
             onClick={() => {
               editorStore.jumpHistory(total);
             }}
           >
-            Latest
+            {message('Latest')}
           </button>
         </span>
       </h3>
       {total === 0 && kept.length === 0 && (
         <p className="panel__note">
-          Nothing has been changed yet. Every edit is listed here, newest first, and clicking one
-          takes the document back to that state.
+          {message(
+            'Nothing has been changed yet. Every edit is listed here, newest first, and clicking one takes the document back to that state.',
+          )}
         </p>
       )}
       {filtering && shown.length === 0 && (
-        <p className="panel__note">None of the steps in the list is named.</p>
+        <p className="panel__note">{message('None of the steps in the list is named.')}</p>
       )}
-      <ol className="history-panel__list" aria-label="Changes">
+      <ol className="history-panel__list" aria-label={message('Changes')}>
         {shown.map((row) => (
           <HistoryItem
             key={row.position}
@@ -296,13 +300,15 @@ export function HistoryPanel() {
       </ol>
       {kept.length > 0 && (
         <>
-          <h4 className="history-panel__subheading">Named states no longer in the list</h4>
+          <h4 className="history-panel__subheading">
+            {message('Named states no longer in the list')}
+          </h4>
           <p className="panel__note">
             Their steps have left the list, past its limit or undone and then replaced by a new
             change, so Undo cannot reach them; each is kept because it has a name. Click one to
             bring it back as a change of its own.
           </p>
-          <ol className="history-panel__list" aria-label="Named states kept">
+          <ol className="history-panel__list" aria-label={message('Named states kept')}>
             {kept.map((k) => (
               <KeptItem
                 key={k.index}
@@ -353,8 +359,8 @@ function HistoryItem({
         <div className="history-panel__naming">
           <InlineRename
             value={row.name ?? ''}
-            label={`Name for ${step}`}
-            placeholder="Name this state"
+            label={message('Name for {0}', [step])}
+            placeholder={message('Name this state')}
             className="history-panel__name-input"
             allowEmpty
             onCommit={(name) => {
@@ -386,7 +392,7 @@ function HistoryItem({
           <span className="history-panel__time">{stepTime(row.at)}</span>
           <span className="history-panel__effect">
             {row.effect}
-            {row.saved && <span className="history-panel__saved">on disk</span>}
+            {row.saved && <span className="history-panel__saved">{message('on disk')}</span>}
             {row.name !== undefined && <VersionChecksum state={row.state} />}
           </span>
         </button>
@@ -436,8 +442,8 @@ function KeptItem({
         <div className="history-panel__naming">
           <InlineRename
             value={row.name}
-            label={`Name for “${row.name}”`}
-            placeholder="Empty forgets this state"
+            label={message('Name for “{0}”', [row.name])}
+            placeholder={message('Empty forgets this state')}
             className="history-panel__name-input"
             allowEmpty
             onCommit={(name) => {
@@ -455,7 +461,7 @@ function KeptItem({
           className={`history-panel__item history-panel__item--named${
             row.current ? ' history-panel__item--current' : ''
           }`}
-          data-tip="Bring this state back as a change of its own"
+          data-tip={message('Bring this state back as a change of its own')}
           onClick={() => {
             editorStore.bringBackKeptState(row.index);
           }}

@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 
 import { type SeqDocument } from '@/core';
+import { message } from '@/i18n/messages';
 import { writeGenBank, writeSnapGene } from '@/io';
 import { featureColor } from '@/view/featureColors';
 
@@ -155,7 +156,7 @@ export async function pickWorkspaceFolder(): Promise<string | null> {
   const selected = await open({
     directory: true,
     multiple: false,
-    title: '选择本地质粒工作区文件夹',
+    title: message('Choose a local plasmid workspace folder'),
   });
   return typeof selected === 'string' ? selected : null;
 }
@@ -232,7 +233,7 @@ export async function saveDocumentToLocalDisk(
         ? [{ name: 'SnapGene', extensions: [doc.isProtein ? 'prot' : 'dna'] }]
         : [{ name: 'GenBank', extensions: ['gb', 'gbk'] }];
     targetPath = await save({
-      title: '保存到本地文件夹',
+      title: message('Save to a local folder'),
       defaultPath,
       filters,
     });
@@ -249,6 +250,6 @@ export async function saveDocumentToLocalDisk(
   await writeLocalFileAtomic(targetPath, bytes);
   bindDocPath(documentId, targetPath);
   const fileName = baseName(targetPath);
-  showDesktopToast(`已保存：${fileName}`);
+  showDesktopToast(message('Saved: {0}', [fileName]));
   return fileName;
 }

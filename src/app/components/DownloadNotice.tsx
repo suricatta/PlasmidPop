@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { openGuide } from '../help/openGuide';
 import { editorStore } from '../state/editorStore';
 import { rememberSeen, wasSeen } from '../state/seenOnce';
@@ -27,8 +29,9 @@ export function DownloadNotice() {
   return (
     <div className="copy-banner copy-banner--notice" role="status">
       <span className="copy-banner__text">
-        Downloaded <strong>{downloadNotice.fileName}</strong>. This browser chooses where downloads
-        go, so downloading again puts another file beside it rather than replacing it.
+        {message('Downloaded') + ' '}
+        <strong>{downloadNotice.fileName}</strong>. This browser chooses where downloads go, so
+        downloading again puts another file beside it rather than replacing it.
       </span>
       <button
         type="button"
@@ -37,7 +40,7 @@ export function DownloadNotice() {
           openGuide('02-files#downloading-in-firefox-and-safari');
         }}
       >
-        How to keep one file
+        {message('How to keep one file')}
       </button>
       <button
         type="button"
@@ -48,7 +51,7 @@ export function DownloadNotice() {
           editorStore.dismissDownloadNotice();
         }}
       >
-        Got it
+        {message('Got it')}
       </button>
     </div>
   );

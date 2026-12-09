@@ -8,6 +8,7 @@ import {
   formatSpan,
   isEmptyRange,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { type DesignMode } from '../primerWorkspace';
 import { type WorkspaceLayout } from '../workspaceController';
@@ -80,7 +81,7 @@ function TargetChooser({ doc, label }: { readonly doc: SeqDocument; readonly lab
       {mode === 'feature' && (
         <select
           className="panel__select ws__feature"
-          aria-label="Feature to design for"
+          aria-label={message('Feature to design for')}
           value={feature?.id ?? ''}
           onChange={(e) => {
             const chosen = features.find((x) => x.f.id === e.target.value);
@@ -89,7 +90,7 @@ function TargetChooser({ doc, label }: { readonly doc: SeqDocument; readonly lab
             editorStore.revealPosition(chosen.extent.start);
           }}
         >
-          <option value="">Choose a feature…</option>
+          <option value="">{message('Choose a feature…')}</option>
           {features.map(({ f, extent }) => (
             <option key={f.id} value={f.id}>
               {f.name === '' ? f.type : f.name} · {formatSpan(extent, doc.length)}
@@ -151,7 +152,7 @@ export function PrimerDesignPage({
   const switcher = (
     <div className="mode">
       <span className="ws__target-label" id="ws-mode-label">
-        Mode
+        {message('Mode')}
       </span>
       <div className="segmented segmented--small" role="group" aria-labelledby="ws-mode-label">
         {modeButton(
@@ -173,7 +174,9 @@ export function PrimerDesignPage({
       <>
         {switcher}
         <p className="panel__note">
-          Gibson, In-Fusion and overlap-PCR tails are designed on the Bench beside their reaction.{' '}
+          {message(
+            'Gibson, In-Fusion and overlap-PCR tails are designed on the Bench beside their reaction.',
+          )}{' '}
           <button
             type="button"
             className="link"
@@ -181,14 +184,14 @@ export function PrimerDesignPage({
               editorStore.showBench('link');
             }}
           >
-            Open the Bench ›
+            {message('Open the Bench ›')}
           </button>
         </p>
         <CloningDesign
           doc={doc}
           cloning={cloning}
           layout={layout}
-          chooser={<TargetChooser doc={doc} label="Where on the vector" />}
+          chooser={<TargetChooser doc={doc} label={message('Where on the vector')} />}
           onDesigned={onDesigned}
           onResults={onResults}
         />
@@ -201,9 +204,9 @@ export function PrimerDesignPage({
       {switcher}
       <div className="ws__target">
         <span className="ws__target-label" id="ws-target-label">
-          Target
+          {message('Target')}
         </span>
-        <TargetChooser doc={doc} label="Target" />
+        <TargetChooser doc={doc} label={message('Target')} />
         <p className={`ws__target-value${hasTarget ? '' : ' ws__target-value--none'}`}>
           {hasTarget ? (
             <>
@@ -213,7 +216,9 @@ export function PrimerDesignPage({
               {feature?.strand === 'reverse' ? ' · reverse strand' : ''}
             </>
           ) : (
-            'Nothing selected. Select a region on the map or in the sequence, or pick a feature.'
+            message(
+              'Nothing selected. Select a region on the map or in the sequence, or pick a feature.',
+            )
           )}
         </p>
       </div>
@@ -224,7 +229,7 @@ export function PrimerDesignPage({
           className="button button--primary"
           disabled={!hasTarget}
           aria-describedby={hasTarget ? undefined : 'ws-design-why'}
-          data-tip="Design up to ten pairs for the target"
+          data-tip={message('Design up to ten pairs for the target')}
           onClick={() => {
             if (!hasTarget) return;
             void design.design(selection).then((pairs) => {
@@ -232,19 +237,20 @@ export function PrimerDesignPage({
             });
           }}
         >
-          Design primers
+          {message('Design primers')}
         </button>
         {!hasTarget && (
           <span className="ws__actions-why" id="ws-design-why">
-            Select a region or pick a feature
+            {message('Select a region or pick a feature')}
           </span>
         )}
       </div>
       {pairs !== null && (
         <p className="ws__last">
-          Last design · {pairs.length} {pairs.length === 1 ? 'pair' : 'pairs'} for {designedFor}{' '}
+          {message('Last design ·') + ' '}
+          {pairs.length} {pairs.length === 1 ? message('pair') : message('pairs')} for {designedFor}{' '}
           <button type="button" className="link" onClick={onResults}>
-            Results ›
+            {message('Results ›')}
           </button>
         </p>
       )}

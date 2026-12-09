@@ -11,6 +11,7 @@ import {
   prepareRecodeCds,
   recodeRefusal,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import { analysisClient } from '@/workers/analysisClient';
 
 import { analytics } from '../analytics';
@@ -164,7 +165,7 @@ export function RecodeCds({
             setPreview(null);
           }}
         >
-          Close
+          {message('Close')}
         </button>
       </div>
       {!resolved.ok && <p className="panel__note panel__note--error">{resolved.error}</p>}

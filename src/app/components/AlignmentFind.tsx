@@ -1,5 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import { message as uiMessage } from '@/i18n/messages';
+
 import type { Stack } from '../alignmentStack';
 import {
   columnOfPosition,
@@ -108,7 +110,7 @@ export function AlignmentFind({ stack, mode, row, getFrom, onRow, onJump, onClos
       {mode === 'goto' ? (
         <div className="astack-pop__form">
           <label>
-            Position
+            {uiMessage('Position')}
             <span className="astack-pop__line">
               <input
                 ref={input}
@@ -178,7 +180,7 @@ export function AlignmentFind({ stack, mode, row, getFrom, onRow, onJump, onClos
               type="button"
               className="segmented__button astack-pop__step"
               disabled={matches.length === 0}
-              aria-label="Previous match"
+              aria-label={uiMessage('Previous match')}
               data-tip="Previous match (Shift+Enter)"
               onClick={() => {
                 step(true);
@@ -190,7 +192,7 @@ export function AlignmentFind({ stack, mode, row, getFrom, onRow, onJump, onClos
               type="button"
               className="segmented__button astack-pop__step"
               disabled={matches.length === 0}
-              aria-label="Next match"
+              aria-label={uiMessage('Next match')}
               data-tip="Next match (Enter)"
               onClick={() => {
                 step(false);

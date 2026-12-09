@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { copyText } from '../clipboard';
 
 /**
@@ -32,12 +34,12 @@ export function PrimerLine({
           <button
             type="button"
             className="button button--quiet button--small"
-            aria-label={copyLabel ?? `Copy the ${label.toLowerCase()} primer`}
+            aria-label={copyLabel ?? message('Copy the {0} primer', [label.toLowerCase()])}
             onClick={() => {
               copyText(sequence);
             }}
           >
-            Copy
+            {message('Copy')}
           </button>
         </span>
       </div>

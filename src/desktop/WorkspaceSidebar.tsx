@@ -1,8 +1,21 @@
-import { type ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '@/i18n/language';
+import { message } from '@/i18n/messages';
+import {
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
+import { SPLITTER_SIZE, Splitter } from '@/app/components/Splitter';
 import { openFile } from '@/app/openFile';
 import { fileNameFor } from '@/app/saveFile';
 import { editorStore } from '@/app/state/editorStore';
+import { MIN_EDITOR_PX } from '@/app/state/layout';
 import { useEditorState } from '@/app/state/useEditorStore';
 
 import {
@@ -28,7 +41,42 @@ import {
   subscribeDesktop,
   updateBoundPathsForRename,
 } from './bridge';
+import { SequenceEntryMenu } from './SequenceEntryMenu';
 import './workspace.css';
+
+const COLLAPSED_KEY = 'plasmidpop.desktop.workspace.collapsed';
+const WIDTH_KEY = 'plasmidpop.desktop.workspace.width';
+const DEFAULT_WIDTH = 250;
+const MIN_WIDTH = 180;
+const MAX_WIDTH = 480;
+const COMPACT_WIDTH = 72;
+
+function subscribeToViewport(callback: () => void): () => void {
+  window.addEventListener('resize', callback);
+  return () => {
+    window.removeEventListener('resize', callback);
+  };
+}
+
+function getViewportWidth(): number {
+  return window.innerWidth;
+}
+
+function readWorkspacePreference(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function saveWorkspacePreference(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The sidebar still works for this session if storage is unavailable.
+  }
+}
 
 function filterTree(nodes: readonly WorkspaceNode[], query: string): WorkspaceNode[] {
   const q = query.trim().toLowerCase();
@@ -83,8 +131,27 @@ export function WorkspaceSidebar(): ReactElement | null {
 }
 
 function WorkspaceSidebarInner(): ReactElement {
+  useLanguage();
   const { documentId, documents, history } = useEditorState();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => readWorkspacePreference(COLLAPSED_KEY) === 'true',
+  );
+  const [preferredWidth, setPreferredWidth] = useState(() => {
+    const saved = Number(readWorkspacePreference(WIDTH_KEY) ?? DEFAULT_WIDTH);
+    if (!Number.isFinite(saved) || saved < MIN_WIDTH || saved > MAX_WIDTH) return DEFAULT_WIDTH;
+    return Math.round(saved);
+  });
+  const viewport = useSyncExternalStore(subscribeToViewport, getViewportWidth);
+  // The desktop shell fills the viewport. Keep at least two thirds of the
+  // window for the app (and its own panes), with an editor floor where possible.
+  const room = viewport - SPLITTER_SIZE - Math.max(MIN_EDITOR_PX, Math.ceil((viewport * 2) / 3));
+  const maxWidth = Math.max(COMPACT_WIDTH, Math.min(MAX_WIDTH, room));
+  const minWidth = Math.min(MIN_WIDTH, maxWidth);
+  const width = Math.min(maxWidth, Math.max(minWidth, preferredWidth));
+  const panelId = useId();
+  const sidebarId = `${panelId}-sidebar`;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [root, setRoot] = useState<string | null>(() => getSavedWorkspaceRoot());
   const [tree, setTree] = useState<WorkspaceNode[]>([]);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
@@ -124,19 +191,44 @@ function WorkspaceSidebarInner(): ReactElement {
     void Promise.resolve().then(() => refreshTree(root));
   }, [root, refreshTree]);
 
-  // Ctrl+B toggles the local workspace sidebar
+  const toggleSidebar = useCallback(() => {
+    const active = document.activeElement;
+    if (
+      panelRef.current?.contains(active) === true ||
+      active?.getAttribute('aria-controls') === sidebarId
+    ) {
+      toggleRef.current?.focus();
+    }
+    setCollapsed((c) => !c);
+  }, [sidebarId]);
+
+  useEffect(() => {
+    saveWorkspacePreference(COLLAPSED_KEY, String(collapsed));
+  }, [collapsed]);
+
+  useEffect(() => {
+    saveWorkspacePreference(WIDTH_KEY, String(preferredWidth));
+  }, [preferredWidth]);
+
+  // Ctrl+B (or Cmd+B) toggles the local workspace sidebar.
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'b') {
+      if (
+        !e.defaultPrevented &&
+        (e.ctrlKey || e.metaKey) &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.key.toLowerCase() === 'b'
+      ) {
         e.preventDefault();
-        setCollapsed((c) => !c);
+        if (!e.repeat) toggleSidebar();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [toggleSidebar]);
 
   const openPath = useCallback(
     async (filePath: string) => {
@@ -187,37 +279,37 @@ function WorkspaceSidebarInner(): ReactElement {
 
   const handleNewFolder = async (): Promise<void> => {
     if (root === null) return;
-    const name = window.prompt('新建子文件夹名称：');
+    const name = window.prompt(message('New subfolder name:'));
     if (name === null || name.trim() === '') return;
     try {
       await createWorkspaceFolder(root, name.trim());
       await refreshTree(root);
-      showDesktopToast(`已新建文件夹：${name.trim()}`);
+      showDesktopToast(message('Created folder: {0}', [name.trim()]));
     } catch (e: unknown) {
       editorStore.fail(e instanceof Error ? e.message : String(e));
     }
   };
 
   const handleRename = async (node: WorkspaceNode): Promise<void> => {
-    const nextName = window.prompt('重命名为：', node.name);
+    const nextName = window.prompt(message('Rename to:'), node.name);
     if (nextName === null || nextName.trim() === '' || nextName.trim() === node.name) return;
     try {
       const newPath = await renameWorkspaceEntry(node.path, nextName.trim());
       updateBoundPathsForRename(node.path, newPath);
       await refreshTree(root);
-      showDesktopToast(`已重命名为：${nextName.trim()}`);
+      showDesktopToast(message('Renamed to: {0}', [nextName.trim()]));
     } catch (e: unknown) {
       editorStore.fail(e instanceof Error ? e.message : String(e));
     }
   };
 
   const handleDelete = async (node: WorkspaceNode): Promise<void> => {
-    const ok = window.confirm(`确定将“${node.name}”移到系统回收站吗？`);
+    const ok = window.confirm(message('Move “{0}” to the Recycle Bin?', [node.name]));
     if (!ok) return;
     try {
       await deleteWorkspaceEntry(node.path);
       await refreshTree(root);
-      showDesktopToast(`已移入回收站：${node.name}`);
+      showDesktopToast(message('Moved to Recycle Bin: {0}', [node.name]));
     } catch (e: unknown) {
       editorStore.fail(e instanceof Error ? e.message : String(e));
     }
@@ -269,7 +361,7 @@ function WorkspaceSidebarInner(): ReactElement {
               <span className="desktop-tree__actions">
                 <button
                   type="button"
-                  data-tip="重命名"
+                  data-tip={message('Rename')}
                   onClick={() => {
                     void handleRename(node);
                   }}
@@ -278,7 +370,7 @@ function WorkspaceSidebarInner(): ReactElement {
                 </button>
                 <button
                   type="button"
-                  data-tip="移入回收站"
+                  data-tip={message('Move to Recycle Bin')}
                   onClick={() => {
                     void handleDelete(node);
                   }}
@@ -316,7 +408,7 @@ function WorkspaceSidebarInner(): ReactElement {
           <span className="desktop-tree__actions">
             <button
               type="button"
-              data-tip="重命名"
+              data-tip={message('Rename')}
               onClick={() => {
                 void handleRename(node);
               }}
@@ -325,7 +417,7 @@ function WorkspaceSidebarInner(): ReactElement {
             </button>
             <button
               type="button"
-              data-tip="移入回收站"
+              data-tip={message('Move to Recycle Bin')}
               onClick={() => {
                 void handleDelete(node);
               }}
@@ -337,141 +429,189 @@ function WorkspaceSidebarInner(): ReactElement {
       );
     });
 
-  if (collapsed) {
-    return (
-      <aside className="desktop-ws desktop-ws--collapsed" aria-label="本地工作区">
-        <button
-          type="button"
-          className="desktop-ws__expand"
-          data-tip="展开本地工作区 (Ctrl+B)"
-          onClick={() => {
-            setCollapsed(false);
-          }}
-        >
-          ▸
-        </button>
-        {toast !== null && <div className="desktop-toast">{toast}</div>}
-      </aside>
-    );
-  }
+  const files = (
+    <button
+      type="button"
+      className="desktop-ws__files"
+      aria-haspopup="dialog"
+      aria-label={message('File library')}
+      data-tip={message('Browse files stored in PlasmidPop')}
+      onClick={() => {
+        editorStore.showFileLibrary(true);
+      }}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor">
+        <path d="M3 4h5l2 2h7v10H3zM3 9h14" />
+      </svg>
+      {!collapsed && <span>{message('File library')}</span>}
+    </button>
+  );
 
   return (
-    <aside className="desktop-ws" aria-label="本地工作区">
-      <div className="desktop-ws__header">
-        <span className="desktop-ws__title" data-tip={root ?? '未选择工作区'}>
-          {root !== null ? baseName(root) : '本地工作区'}
-        </span>
-        <div className="desktop-ws__btns">
+    <>
+      <aside
+        id={sidebarId}
+        className={`desktop-ws${collapsed ? ' desktop-ws--collapsed' : ''}`}
+        aria-label={message('Local workspace')}
+        style={collapsed ? undefined : { width }}
+      >
+        <div className="desktop-ws__nav">
           <button
+            ref={toggleRef}
             type="button"
-            data-tip="选择本地文件夹"
-            onClick={() => {
-              void handleChooseFolder();
-            }}
+            className="desktop-ws__toggle"
+            aria-label={message(collapsed ? 'Expand local workspace' : 'Collapse local workspace')}
+            aria-expanded={!collapsed}
+            aria-controls={panelId}
+            aria-keyshortcuts="Control+B Meta+B"
+            data-tip={message(
+              collapsed ? 'Expand local workspace (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)',
+            )}
+            onClick={toggleSidebar}
           >
-            打开
+            {collapsed ? '▸' : '◂'}
           </button>
-          {root !== null && (
+          {files}
+        </div>
+        <SequenceEntryMenu collapsed={collapsed} />
+        <div className="desktop-ws__panel" id={panelId} ref={panelRef} hidden={collapsed}>
+          {!collapsed && (
             <>
-              <button
-                type="button"
-                data-tip="新建子文件夹"
-                onClick={() => {
-                  void handleNewFolder();
-                }}
-              >
-                +目录
-              </button>
-              <button
-                type="button"
-                data-tip="刷新目录"
-                onClick={() => {
-                  void refreshTree(root);
-                }}
-              >
-                ↻
-              </button>
+              <div className="desktop-ws__header">
+                <span
+                  className="desktop-ws__title"
+                  data-tip={root ?? message('No workspace selected')}
+                >
+                  {root !== null ? baseName(root) : message('Local workspace')}
+                </span>
+                <div className="desktop-ws__btns">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleChooseFolder();
+                    }}
+                  >
+                    {message('Open workspace folder…')}
+                  </button>
+                  {root !== null && (
+                    <>
+                      <button
+                        type="button"
+                        data-tip={message('New subfolder')}
+                        onClick={() => {
+                          void handleNewFolder();
+                        }}
+                      >
+                        {message('+ Folder')}
+                      </button>
+                      <button
+                        type="button"
+                        data-tip={message('Refresh folder')}
+                        onClick={() => {
+                          void refreshTree(root);
+                        }}
+                      >
+                        ↻
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {root === null ? (
+                <div className="desktop-ws__empty">
+                  <p>
+                    {message(
+                      'Choose a local folder as your plasmid library (for example, a Benchling export folder or a synced folder).',
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="desktop-ws__search">
+                    <input
+                      type="search"
+                      placeholder={message('Search plasmids or sequence files…')}
+                      value={query}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                      }}
+                    />
+                  </div>
+
+                  <div className="desktop-ws__tree">
+                    {loading && <p className="desktop-ws__hint">{message('Scanning…')}</p>}
+                    {error !== null && <p className="desktop-ws__error">{error}</p>}
+                    {!loading && error === null && filteredTree.length === 0 && (
+                      <p className="desktop-ws__hint">
+                        {query.trim()
+                          ? message('No matching files')
+                          : message('No .gb, .dna, .fasta or .ab1 files in this folder')}
+                      </p>
+                    )}
+                    {renderNodes(filteredTree, 0)}
+                  </div>
+                </>
+              )}
+
+              <div className="desktop-ws__footer">
+                {documentId !== null ? (
+                  <>
+                    <div
+                      className="desktop-ws__bound"
+                      data-tip={activeBoundPath ?? message('Not linked to a local file')}
+                    >
+                      {activeBoundPath !== null
+                        ? message('Linked file: {0}', [baseName(activeBoundPath)])
+                        : message('No local path (Ctrl+S to choose a location)')}
+                    </div>
+                    <button
+                      type="button"
+                      className="desktop-ws__saveas"
+                      onClick={() => {
+                        void handleSaveAs();
+                      }}
+                    >
+                      {message('Save as…')}
+                    </button>
+                  </>
+                ) : (
+                  <div className="desktop-ws__bound">
+                    {message('Ctrl+S saves directly to your disk')}
+                  </div>
+                )}
+              </div>
             </>
           )}
-          <button
-            type="button"
-            data-tip="收起侧边栏 (Ctrl+B)"
-            onClick={() => {
-              setCollapsed(true);
-            }}
-          >
-            ◂
-          </button>
         </div>
-      </div>
 
-      {root === null ? (
-        <div className="desktop-ws__empty">
-          <p>选择一个本地文件夹作为质粒库（如 Benchling 导出的 .gb 目录或同步盘目录）。</p>
-          <button
-            type="button"
-            className="desktop-ws__primary"
-            onClick={() => {
-              void handleChooseFolder();
-            }}
-          >
-            选择质粒文件夹…
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="desktop-ws__search">
-            <input
-              type="search"
-              placeholder="搜索质粒 / 序列文件…"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-              }}
-            />
+        {toast !== null && (
+          <div className="desktop-toast" role="status">
+            {toast}
           </div>
-
-          <div className="desktop-ws__tree">
-            {loading && <p className="desktop-ws__hint">正在扫描…</p>}
-            {error !== null && <p className="desktop-ws__error">{error}</p>}
-            {!loading && error === null && filteredTree.length === 0 && (
-              <p className="desktop-ws__hint">
-                {query.trim() ? '没有匹配的文件' : '此目录暂无 .gb / .dna / .fasta / .ab1 文件'}
-              </p>
-            )}
-            {renderNodes(filteredTree, 0)}
-          </div>
-        </>
-      )}
-
-      <div className="desktop-ws__footer">
-        {documentId !== null ? (
-          <>
-            <div className="desktop-ws__bound" data-tip={activeBoundPath ?? '尚未绑定本地文件路径'}>
-              {activeBoundPath !== null
-                ? `直存：${baseName(activeBoundPath)}`
-                : '未绑定硬盘路径（Ctrl+S 选择位置）'}
-            </div>
-            <button
-              type="button"
-              className="desktop-ws__saveas"
-              onClick={() => {
-                void handleSaveAs();
-              }}
-            >
-              另存为…
-            </button>
-          </>
-        ) : (
-          <div className="desktop-ws__bound">Ctrl+S 直接保存到本地硬盘</div>
         )}
-      </div>
-
-      {toast !== null && (
-        <div className="desktop-toast" role="status">
-          {toast}
-        </div>
+      </aside>
+      {!collapsed && minWidth < maxWidth && (
+        <Splitter
+          axis="x"
+          label={message('Resize the local workspace')}
+          controls={sidebarId}
+          minBefore={minWidth}
+          minAfter={viewport - SPLITTER_SIZE - maxWidth}
+          min={minWidth}
+          max={maxWidth}
+          value={width}
+          valueText={message('Local workspace width: {0} pixels', [width])}
+          onMove={(before) => {
+            const next = Math.min(maxWidth, Math.max(minWidth, Math.round(before)));
+            // A move against the current viewport limit is not a new preference.
+            if (next !== width) setPreferredWidth(next);
+          }}
+          onReset={() => {
+            setPreferredWidth(DEFAULT_WIDTH);
+          }}
+        />
       )}
-    </aside>
+    </>
   );
 }

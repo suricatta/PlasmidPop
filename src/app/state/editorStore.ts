@@ -915,6 +915,8 @@ export interface SharedState {
   readonly newDialog: boolean;
   /** Whether the Open from NCBI dialog is up (#65, item 58). */
   readonly ncbiDialog: boolean;
+  /** Desktop shortcut to the stored-file browser; independent of the Files home. */
+  readonly fileLibraryDialog: boolean;
   /** Whether the Structure panel is up (#363, item 304). */
   readonly structureDialog: boolean;
   /** Whether the Verify clones dialog is up (#218, item 80). */
@@ -1164,6 +1166,7 @@ const SHARED_INITIAL: SharedState = {
   comparison: null,
   newDialog: false,
   ncbiDialog: false,
+  fileLibraryDialog: false,
   structureDialog: false,
   verifyDialog: false,
   msaDialog: false,
@@ -2639,6 +2642,10 @@ export class EditorStore {
   /** Asks for a new sequence's name and topology before opening it (#6). */
   requestNewDocument(): void {
     if (!this.shared.newDialog) this.setShared({ newDialog: true });
+  }
+
+  showFileLibrary(open: boolean): void {
+    if (this.shared.fileLibraryDialog !== open) this.setShared({ fileLibraryDialog: open });
   }
 
   dismissNewDocument(): void {

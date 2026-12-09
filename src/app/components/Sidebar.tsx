@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useRef } from 'react';
 
 import { type SeqDocument } from '@/core';
+import { localizeLabel, message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
 import { type SidebarTab, editorStore, sidebarTabsFor } from '../state/editorStore';
@@ -95,13 +96,13 @@ export function Sidebar({ doc }: Props) {
       <div
         className={`sidebar__tabs${iconsOnly && !stacked ? ' sidebar__tabs--icons' : ''}`}
         role="tablist"
-        aria-label="Sidebar"
+        aria-label={localizeLabel('Sidebar')}
         aria-orientation={stacked ? 'horizontal' : 'vertical'}
         ref={rail}
         onKeyDown={onKeyDown}
       >
         {tabs.map((tab) => {
-          const label = LABELS[tab];
+          const label = localizeLabel(LABELS[tab]);
           const active = sidebarOpen && sidebarTab === tab;
           return (
             <button
@@ -115,8 +116,12 @@ export function Sidebar({ doc }: Props) {
               tabIndex={tab === sidebarTab ? 0 : -1}
               data-tip={
                 active
-                  ? `Hide the panel (${sidebarKey}); ${prevKey} and ${nextKey} step through the tabs`
-                  : `Show ${label}`
+                  ? message('Hide the panel ({0}); {1} and {2} step through the tabs', [
+                      sidebarKey,
+                      prevKey,
+                      nextKey,
+                    ])
+                  : message('Show {0}', [label])
               }
               className={`sidebar__tab${active ? ' sidebar__tab--active' : ''}`}
               onClick={() => {

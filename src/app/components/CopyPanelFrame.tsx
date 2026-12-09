@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { copySummary, largeCopyWarning, previewLines, type CopyOutput } from '../alignmentCopy';
 import { AlignmentPopover } from './AlignmentPopover';
 
@@ -124,7 +126,7 @@ export function CopyPanelFrame({
             disabled={output.text === ''}
             onClick={onCopy}
           >
-            Copy
+            {message('Copy')}
           </button>
         </div>
       </AlignmentPopover>

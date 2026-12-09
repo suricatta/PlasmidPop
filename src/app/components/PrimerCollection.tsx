@@ -20,6 +20,8 @@ import {
   writePrimerCsv,
   writePrimerFasta,
 } from '@/core';
+import { message } from '@/i18n/messages';
+import { translate } from '@/i18n/language';
 import { readTableFile } from '@/io';
 import { type OverlaySpan } from '@/view/overlay';
 import { analysisClient } from '@/workers/analysisClient';
@@ -76,6 +78,18 @@ function describeRange(hit: PrimerHit, seqLength: number): string {
   const from = hit.range.start + 1;
   const to = ((hit.range.end - 1) % Math.max(1, seqLength)) + 1;
   return `${from.toLocaleString()}–${to.toLocaleString()}`;
+}
+
+function revealHit(hit: PrimerHit): void {
+  editorStore.setSelection(hit.range);
+  editorStore.revealPosition(hit.range.start);
+}
+
+function locateHit(result: PrimerSearch, id: string): boolean {
+  const hit = result.hits.find((candidate) => candidate.primerId === id);
+  if (hit === undefined) return false;
+  revealHit(hit);
+  return true;
 }
 
 function describeFit(hit: PrimerHit): string {
@@ -159,11 +173,13 @@ function PrimerRow({
   primer,
   picked,
   onPick,
+  onLocate,
   onPcr,
 }: {
   readonly primer: CollectionPrimer;
   readonly picked: boolean;
   readonly onPick: (on: boolean) => void;
+  readonly onLocate: () => void;
   readonly onPcr: (slot: PcrSlot, primer: CollectionPrimer) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -174,7 +190,7 @@ function PrimerRow({
     <td className="mine__pick">
       <input
         type="checkbox"
-        aria-label={`Pick ${primer.name} for a pair`}
+        aria-label={message('Pick {0} for a pair', [primer.name])}
         checked={picked}
         onChange={(e) => {
           onPick(e.target.checked);
@@ -189,7 +205,7 @@ function PrimerRow({
         <td>
           <input
             className="panel__search"
-            aria-label="Primer name"
+            aria-label={message('Primer name')}
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -199,7 +215,7 @@ function PrimerRow({
         <td colSpan={3}>
           <input
             className="panel__search panel__mono-input"
-            aria-label="Primer bases"
+            aria-label={message('Primer bases')}
             spellCheck={false}
             value={sequence}
             onChange={(e) => {
@@ -210,8 +226,8 @@ function PrimerRow({
         <td>
           <input
             className="panel__search"
-            aria-label="Primer notes"
-            placeholder="Notes"
+            aria-label={message('Primer notes')}
+            placeholder={message('Notes')}
             value={notes}
             onChange={(e) => {
               setNotes(e.target.value);
@@ -231,7 +247,7 @@ function PrimerRow({
               setEditing(false);
             }}
           >
-            Save
+            {message('Save')}
           </button>
           <button
             type="button"
@@ -243,7 +259,7 @@ function PrimerRow({
               setEditing(false);
             }}
           >
-            Cancel
+            {message('Cancel')}
           </button>
         </td>
       </tr>
@@ -255,7 +271,16 @@ function PrimerRow({
   return (
     <tr className={`mine__row${picked ? ' is-picked' : ''}`}>
       {pick}
-      <td className="mine__name">{primer.name}</td>
+      <td className="mine__name">
+        <button
+          type="button"
+          className="link"
+          data-tip={translate('Locate on the current sequence and map', '在当前序列和图谱中定位')}
+          onClick={onLocate}
+        >
+          {primer.name}
+        </button>
+      </td>
       <td className="panel__mono wst__seq">{primer.sequence}</td>
       <td className="wst__n">{primer.sequence.length}</td>
       <td className="wst__n">{tm === null ? '–' : tm.toFixed(1)}</td>
@@ -270,37 +295,37 @@ function PrimerRow({
             setEditing(true);
           }}
         >
-          Edit
+          {message('Edit')}
         </button>
         <button
           type="button"
           className="button button--quiet button--small"
-          data-tip="Put this primer in PCR's forward slot"
+          data-tip={message("Put this primer in PCR's forward slot")}
           onClick={() => {
             onPcr('forward', primer);
           }}
         >
-          PCR fwd
+          {message('PCR fwd')}
         </button>
         <button
           type="button"
           className="button button--quiet button--small"
-          data-tip="Put this primer in PCR's reverse slot"
+          data-tip={message("Put this primer in PCR's reverse slot")}
           onClick={() => {
             onPcr('reverse', primer);
           }}
         >
-          PCR rev
+          {message('PCR rev')}
         </button>
         <button
           type="button"
           className="button button--quiet button--small"
-          aria-label={`Delete ${primer.name}`}
+          aria-label={message('Delete {0}', [primer.name])}
           onClick={() => {
             void primerCollection.remove([primer.id]);
           }}
         >
-          Delete
+          {message('Delete')}
         </button>
       </td>
     </tr>
@@ -317,6 +342,9 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const pendingLocate = useRef<{ doc: SeqDocument; id: string } | null>(null);
+  const [locateNotice, setLocateNotice] = useState<boolean>(false);
+  const [retrySearch, setRetrySearch] = useState(0);
   // The table's order is the user's, from plasmid to plasmid.
   const [sort, setSort] = useRemembered<CollectionSort>(
     'collection.sort',
@@ -369,7 +397,13 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
     analysisClient
       .findPrimers(doc.sequence.toString(), doc.topology, primers, { maxMismatches, minAnneal })
       .then((result) => {
-        if (live) setSearch({ ...asked, result, error: null });
+        if (!live) return;
+        setSearch({ ...asked, result, error: null });
+        const pending = pendingLocate.current;
+        pendingLocate.current = null;
+        if (pending?.doc === doc && editorStore.document === doc) {
+          setLocateNotice(!locateHit(result, pending.id));
+        }
       })
       .catch((e: unknown) => {
         if (live) {
@@ -379,7 +413,7 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
     return () => {
       live = false;
     };
-  }, [finding, doc, primers, maxMismatches, minAnneal]);
+  }, [finding, doc, primers, maxMismatches, minAnneal, retrySearch]);
 
   const answered =
     finding &&
@@ -493,8 +527,8 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
         <input
           className="panel__search results__filter"
           type="search"
-          placeholder="Filter name, notes, bases"
-          aria-label="Filter primers"
+          placeholder={message('Filter name, notes, bases')}
+          aria-label={message('Filter primers')}
           value={filter}
           onChange={(e) => {
             setFilter(e.target.value);
@@ -502,7 +536,9 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
         />
         <label
           className="chk"
-          data-tip="Search the document for every primer of the list, both strands, by the 3′ end"
+          data-tip={message(
+            'Search the document for every primer of the list, both strands, by the 3′ end',
+          )}
         >
           <input
             type="checkbox"
@@ -510,19 +546,26 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
             disabled={primers.length === 0}
             onChange={(e) => {
               if (e.target.checked) analytics.track('primers', 'find-mine');
+              else {
+                pendingLocate.current = null;
+                setLocateNotice(false);
+              }
               setFinding(e.target.checked);
             }}
           />
-          Find in {doc.name}
+          {message('Find in') + ' '}
+          {doc.name}
         </label>
         {finding && (
           <>
             <label className="chk">
-              Mismatches
+              {message('Mismatches')}
               <select
                 className="panel__select"
-                aria-label="Mismatches allowed"
-                data-tip={`Before the last ${ANNEAL_DEFAULTS.exactThreePrime} bases, which must match`}
+                aria-label={message('Mismatches allowed')}
+                data-tip={message('Before the last {0} bases, which must match', [
+                  ANNEAL_DEFAULTS.exactThreePrime,
+                ])}
                 value={maxMismatches}
                 onChange={(e) => {
                   setMaxMismatches(Number(e.target.value));
@@ -530,17 +573,19 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
               >
                 {[0, 1, 2, 3].map((n) => (
                   <option key={n} value={n}>
-                    {n === 0 ? 'none' : `up to ${n}`}
+                    {n === 0 ? message('none') : message('up to {0}', [n])}
                   </option>
                 ))}
               </select>
             </label>
             <label className="chk">
-              Shortest site
+              {message('Shortest site')}
               <select
                 className="panel__select"
-                aria-label="Shortest site searched"
-                data-tip="The fewest bases a primer must anneal by to be called a site; shorter primers are not searched"
+                aria-label={message('Shortest site searched')}
+                data-tip={message(
+                  'The fewest bases a primer must anneal by to be called a site; shorter primers are not searched',
+                )}
                 value={minAnneal}
                 onChange={(e) => {
                   setMinAnneal(Number(e.target.value));
@@ -564,22 +609,22 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
 
       {primers.length === 0 && status === 'ready' ? (
         <p className="panel__note">
-          No primers yet. Add them under <strong>Add primers</strong> below, save a designed pair or
-          a checked primer, or take this document&rsquo;s primer_bind features.
+          No primers yet. Add them under <strong>{message('Add primers')}</strong> below, save a
+          designed pair or a checked primer, or take this document&rsquo;s primer_bind features.
         </p>
       ) : (
         <div className="tablewrap mine__wrap">
-          <table className="wst mine__table" aria-label="My primers">
+          <table className="wst mine__table" aria-label={message('My primers')}>
             <thead>
               <tr>
                 <th className="wst__th mine__pick">
-                  <span className="visually-hidden">Pick for a pair</span>
+                  <span className="visually-hidden">{message('Pick for a pair')}</span>
                 </th>
                 <SortTh column="name" sort={sort} onSort={onSort}>
-                  Name
+                  {message('Name')}
                 </SortTh>
                 <SortTh column="bases" sort={sort} onSort={onSort}>
-                  Bases 5′→3′
+                  {message('Bases 5′→3′')}
                 </SortTh>
                 <SortTh column="nt" sort={sort} onSort={onSort} numeric tip="Length">
                   nt
@@ -594,10 +639,10 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                   Tm
                 </SortTh>
                 <SortTh column="notes" sort={sort} onSort={onSort}>
-                  Notes
+                  {message('Notes')}
                 </SortTh>
                 <th className="wst__th mine__acts">
-                  <span className="visually-hidden">Actions</span>
+                  <span className="visually-hidden">{message('Actions')}</span>
                 </th>
               </tr>
             </thead>
@@ -610,6 +655,16 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                   onPick={(on) => {
                     setPicked((ids) => (on ? [...ids, p.id] : ids.filter((id) => id !== p.id)));
                   }}
+                  onLocate={() => {
+                    if (current !== null) {
+                      setLocateNotice(!locateHit(current, p.id));
+                    } else {
+                      pendingLocate.current = { doc, id: p.id };
+                      setLocateNotice(false);
+                      if (searchError !== null) setRetrySearch((n) => n + 1);
+                      setFinding(true);
+                    }
+                  }}
                   onPcr={toPcr}
                 />
               ))}
@@ -618,14 +673,15 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
         </div>
       )}
       {filter.trim() !== '' && shown.length === 0 && (
-        <p className="panel__note panel__note--quiet">No primer matches.</p>
+        <p className="panel__note panel__note--quiet">{message('No primer matches.')}</p>
       )}
       {pair.length > 0 && (
-        <div className="actions mine__pair" role="group" aria-label="Picked pair">
+        <div className="actions mine__pair" role="group" aria-label={message('Picked pair')}>
           {pair.length === 2 ? (
             <>
               <span className="dnote">
-                Pair: <strong>{pair[0]?.name}</strong> → · <strong>{pair[1]?.name}</strong> ←
+                {message('Pair:') + ' '}
+                <strong>{pair[0]?.name}</strong> → · <strong>{pair[1]?.name}</strong> ←
               </span>
               <a
                 className="button button--small"
@@ -641,36 +697,36 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                   analytics.track('primers', 'primer-blast');
                 }}
               >
-                Check specificity…
+                {message('Check specificity…')}
               </a>
               <button
                 type="button"
                 className="button button--quiet button--small"
-                data-tip="The other way round: the second as the forward primer"
+                data-tip={message('The other way round: the second as the forward primer')}
                 onClick={() => {
                   setPicked((ids) => [...ids].reverse());
                 }}
               >
-                Swap
+                {message('Swap')}
               </button>
               <button
                 type="button"
                 className="button button--quiet button--small"
-                data-tip="Put the pair in PCR's two slots"
+                data-tip={message("Put the pair in PCR's two slots")}
                 onClick={() => {
                   const [f, r] = pair;
                   if (f !== undefined) toPcr('forward', f);
                   if (r !== undefined) toPcr('reverse', r);
                 }}
               >
-                Use in PCR
+                {message('Use in PCR')}
               </button>
             </>
           ) : (
             <span className="dnote">
               {pair.length === 1
-                ? 'Tick one more primer for a pair: forward first, then reverse.'
-                : `${pair.length} ticked; a pair is two.`}
+                ? message('Tick one more primer for a pair: forward first, then reverse.')
+                : message('{0} ticked; a pair is two.', [pair.length])}
             </span>
           )}
           <button
@@ -680,9 +736,17 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
               setPicked([]);
             }}
           >
-            Clear
+            {message('Clear')}
           </button>
         </div>
+      )}
+      {finding && locateNotice && (
+        <p className="panel__note" role="status">
+          {translate(
+            'No site for this primer in the current document under the current search settings.',
+            '按当前查找条件，此引物在当前文档中未找到匹配位点。',
+          )}
+        </p>
       )}
       {finding && primers.length > 0 && (
         <FindResults
@@ -697,24 +761,27 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
       )}
       {(pcr.forward !== null || pcr.reverse !== null) && (
         <p className="panel__note panel__note--quiet">
-          PCR: forward {pcr.forward?.name ?? '—'}, reverse {pcr.reverse?.name ?? '—'}.{' '}
+          {message('PCR: forward') + ' '}
+          {pcr.forward?.name ?? '—'}
+          {message(', reverse') + ' '}
+          {pcr.reverse?.name ?? '—'}.{' '}
           <button type="button" className="link" onClick={openPcr}>
-            Open PCR
+            {message('Open PCR')}
           </button>
         </p>
       )}
 
       <details className="panel__details primer-collection__add">
         <summary className="panel__details-summary">
-          <span className="panel__details-title">Add primers</span>
-          <span className="panel__details-note">one, a pasted list or a file</span>
+          <span className="panel__details-title">{message('Add primers')}</span>
+          <span className="panel__details-note">{message('one, a pasted list or a file')}</span>
         </summary>
         <div className="panel__field panel__field--stack">
-          <span>One primer</span>
+          <span>{message('One primer')}</span>
           <input
             className="panel__search"
-            placeholder="Name"
-            aria-label="New primer name"
+            placeholder={message('Name')}
+            aria-label={message('New primer name')}
             value={single.name}
             onChange={(e) => {
               setSingle((s) => ({ ...s, name: e.target.value }));
@@ -722,8 +789,8 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
           />
           <input
             className="panel__search panel__mono-input"
-            placeholder="Bases, 5′ to 3′"
-            aria-label="New primer bases"
+            placeholder={message('Bases, 5′ to 3′')}
+            aria-label={message('New primer bases')}
             spellCheck={false}
             value={single.sequence}
             onChange={(e) => {
@@ -732,8 +799,8 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
           />
           <input
             className="panel__search"
-            placeholder="Notes"
-            aria-label="New primer notes"
+            placeholder={message('Notes')}
+            aria-label={message('New primer notes')}
             value={single.notes}
             onChange={(e) => {
               setSingle((s) => ({ ...s, notes: e.target.value }));
@@ -750,11 +817,11 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
               });
             }}
           >
-            Add primer
+            {message('Add primer')}
           </button>
         </div>
         <label className="panel__field panel__field--stack">
-          <span>Paste many</span>
+          <span>{message('Paste many')}</span>
           <textarea
             className="panel__textarea"
             rows={4}
@@ -788,20 +855,20 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
               void addParsed(parsePrimerList(pasted), 'paste');
             }}
           >
-            Add pasted
+            {message('Add pasted')}
           </button>
           <button
             type="button"
             className="button button--quiet button--small"
             onClick={() => fileInput.current?.click()}
           >
-            From a file…
+            {message('From a file…')}
           </button>
           <input
             ref={fileInput}
             type="file"
             accept={pickerAccept(PRIMER_FILE_ACCEPT)}
-            aria-label="Primer list file"
+            aria-label={message('Primer list file')}
             hidden
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -813,7 +880,7 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
             <button
               type="button"
               className="button button--quiet button--small"
-              data-tip="Add every primer_bind feature of this document to the list"
+              data-tip={message('Add every primer_bind feature of this document to the list')}
               onClick={() => {
                 const drafts = docPrimers
                   .map((f) => primerFromFeature(doc, f))
@@ -840,22 +907,22 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="name,sequence,notes — reads back exactly"
+            data-tip={message('name,sequence,notes — reads back exactly')}
             onClick={() => {
               download('csv');
             }}
           >
-            Download CSV
+            {message('Download CSV')}
           </button>
           <button
             type="button"
             className="button button--quiet button--small"
-            data-tip="One >name notes record a primer"
+            data-tip={message('One >name notes record a primer')}
             onClick={() => {
               download('fasta');
             }}
           >
-            Download FASTA
+            {message('Download FASTA')}
           </button>
           <span className="actions__gap" />
           {confirmClear ? (
@@ -868,7 +935,8 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                   setConfirmClear(false);
                 }}
               >
-                Delete all {primers.length}
+                {message('Delete all') + ' '}
+                {primers.length}
               </button>
               <button
                 type="button"
@@ -877,7 +945,7 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                   setConfirmClear(false);
                 }}
               >
-                Keep them
+                {message('Keep them')}
               </button>
             </>
           ) : (
@@ -888,7 +956,7 @@ export function PrimerCollection({ doc }: { readonly doc: SeqDocument }) {
                 setConfirmClear(true);
               }}
             >
-              Delete all…
+              {message('Delete all…')}
             </button>
           )}
         </div>
@@ -915,7 +983,7 @@ function FindResults({
   readonly onPcr: (slot: PcrSlot, primer: { name: string; sequence: string }) => void;
 }) {
   if (error !== null) return <p className="panel__error">{error}</p>;
-  if (result === null) return <p className="panel__note">Looking…</p>;
+  if (result === null) return <p className="panel__note">{message('Looking…')}</p>;
   const { hits, tooShort } = result;
   const bound = new Set(hits.map((h) => h.primerId)).size;
   const rule =
@@ -925,10 +993,11 @@ function FindResults({
   return (
     <div className="mine__sites">
       <div className="subhead">
-        Sites on {doc.name}
+        {message('Sites on') + ' '}
+        {doc.name}
         <span className="dnote">
           {hits.length === 0
-            ? `None of them binds ${doc.name} (${rule}).`
+            ? message('None of them binds {0} ({1}).', [doc.name, rule])
             : `${bound.toLocaleString()} ${bound === 1 ? 'primer binds' : 'primers bind'} at ${hits.length.toLocaleString()} ${hits.length === 1 ? 'site' : 'sites'} (${rule}):`}
         </span>
       </div>
@@ -936,12 +1005,12 @@ function FindResults({
         <p className="panel__note panel__note--quiet">
           {tooShort.length === 1 ? 'One primer is' : `${tooShort.length} primers are`} shorter than
           the {minAnneal} bases a site needs and {tooShort.length === 1 ? 'was' : 'were'} not
-          searched; lower <strong>Shortest site</strong> to search{' '}
+          searched; lower <strong>{message('Shortest site')}</strong> to search{' '}
           {tooShort.length === 1 ? 'it' : 'them'}.
         </p>
       )}
       {hits.length > 0 && (
-        <ul className="orf-list" aria-label="Primer sites">
+        <ul className="orf-list" aria-label={message('Primer sites')}>
           {hits.slice(0, MAX_HITS_SHOWN).map((h) => (
             <li
               key={`${h.primerId}-${h.strand}-${h.range.start}-${h.range.end}`}
@@ -950,10 +1019,9 @@ function FindResults({
               <button
                 type="button"
                 className="orf-row"
-                data-tip="Select the bases it anneals to"
+                data-tip={message('Select the bases it anneals to')}
                 onClick={() => {
-                  editorStore.setSelection(h.range);
-                  editorStore.revealPosition(h.range.start);
+                  revealHit(h);
                 }}
               >
                 <span className="orf-row__strand">{h.strand === 'forward' ? '→' : '←'}</span>
@@ -967,23 +1035,23 @@ function FindResults({
               <button
                 type="button"
                 className="button button--quiet button--small"
-                data-tip="Annotate this site as a primer_bind feature"
+                data-tip={message('Annotate this site as a primer_bind feature')}
                 onClick={() => {
                   addFeaturesAsOneStep([hitFeature(h, byId.get(h.primerId))]);
                 }}
               >
-                Add
+                {message('Add')}
               </button>
               <button
                 type="button"
                 className="button button--quiet button--small"
-                data-tip={`Use as PCR's ${h.strand} primer`}
+                data-tip={message("Use as PCR's {0} primer", [h.strand])}
                 onClick={() => {
                   const primer = byId.get(h.primerId);
                   if (primer !== undefined) onPcr(h.strand, primer);
                 }}
               >
-                PCR {h.strand === 'forward' ? 'fwd' : 'rev'}
+                PCR {h.strand === 'forward' ? message('fwd') : message('rev')}
               </button>
             </li>
           ))}
@@ -1004,7 +1072,9 @@ function FindResults({
             );
           }}
         >
-          Add {Math.min(hits.length, MAX_HITS_SHOWN) === 1 ? 'site' : 'all sites'} as primer_bind
+          {message('Add') + ' '}
+          {Math.min(hits.length, MAX_HITS_SHOWN) === 1 ? message('site') : message('all sites')}
+          {' ' + message('as primer_bind')}
         </button>
       )}
     </div>

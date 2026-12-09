@@ -1,5 +1,8 @@
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 
+import { message } from '@/i18n/messages';
+import { isTauriDesktop } from '@/desktop/bridge';
+
 import { type TabCloseAction, type TabInfo, dirtyAmong, tabsToClose } from '../tabClose';
 import { type DocumentState, editorStore, isDirty } from '../state/editorStore';
 import { PHONE_QUERY } from '../state/layout';
@@ -8,8 +11,8 @@ import { useMediaQuery } from './useMediaQuery';
 import { useMenu } from './useMenu';
 
 /**
- * One tab per open document under the toolbar, with the file list as a
- * fixed first tab and the Cloning Bench as a fixed second one, so several
+ * One tab per open document under the toolbar, with the Cloning Bench as a
+ * fixed tab and, in the browser, Files as the first tab, so several
  * constructs can be open at once and a piece cut from one can be carried to
  * another. It stays up with no document open, so the file list and the
  * Bench can always be reached. Closing a tab keeps the document in local
@@ -18,6 +21,7 @@ import { useMenu } from './useMenu';
  * tabs at once (#490).
  */
 export function DocumentTabs() {
+  const desktop = isTauriDesktop();
   const { documents, documentId, front, shelf, shelfUndo } = useEditorState();
   const phone = useMediaQuery(PHONE_QUERY);
   // The count pulses when a part arrives, so an Add in the sidebar shows
@@ -56,21 +60,23 @@ export function DocumentTabs() {
   if (phone && documents.length === 0) return null;
   return (
     <nav className="doctabs">
-      <div className="doctabs__list" role="tablist" aria-label="Open documents">
-        <div className={tabClass(front === 'files')}>
-          <button
-            type="button"
-            role="tab"
-            className="doctabs__name"
-            aria-selected={front === 'files'}
-            data-tip="The files stored in this browser"
-            onClick={() => {
-              editorStore.showFiles();
-            }}
-          >
-            Files
-          </button>
-        </div>
+      <div className="doctabs__list" role="tablist" aria-label={message('Open documents')}>
+        {!desktop && (
+          <div className={tabClass(front === 'files')}>
+            <button
+              type="button"
+              role="tab"
+              className="doctabs__name"
+              aria-selected={front === 'files'}
+              data-tip={message('The files stored in this browser')}
+              onClick={() => {
+                editorStore.showFiles();
+              }}
+            >
+              {message('Files')}
+            </button>
+          </div>
+        )}
         {!phone && (
           <div className={tabClass(front === 'bench')}>
             <button
@@ -78,12 +84,14 @@ export function DocumentTabs() {
               role="tab"
               className="doctabs__name"
               aria-selected={front === 'bench'}
-              data-tip="The Cloning Bench: the shelf, and reactions that join parts from any tab"
+              data-tip={message(
+                'The Cloning Bench: the shelf, and reactions that join parts from any tab',
+              )}
               onClick={() => {
                 editorStore.showBench('tab');
               }}
             >
-              Bench
+              {message('Bench')}
               {shelf.length > 0 && (
                 <span
                   key={pulse}
@@ -124,17 +132,19 @@ export function DocumentTabs() {
           />
         ))}
       </div>
-      <button
-        type="button"
-        className="doctabs__new"
-        data-tip="Start an empty sequence in a new tab"
-        aria-label="New sequence"
-        onClick={() => {
-          editorStore.requestNewDocument();
-        }}
-      >
-        +
-      </button>
+      {!desktop && (
+        <button
+          type="button"
+          className="doctabs__new"
+          data-tip={message('Start an empty sequence in a new tab')}
+          aria-label={message('New sequence')}
+          onClick={() => {
+            editorStore.requestNewDocument();
+          }}
+        >
+          +
+        </button>
+      )}
       <CloseMenu infos={infos} target={front === 'document' ? documentId : null} onChoose={run} />
       {menu !== null && (
         <TabContextMenu
@@ -232,8 +242,8 @@ function CloseMenu({
       <button
         type="button"
         className="doctabs__new"
-        data-tip="Close several tabs at once"
-        aria-label="Close several tabs"
+        data-tip={message('Close several tabs at once')}
+        aria-label={message('Close several tabs')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
@@ -241,7 +251,11 @@ function CloseMenu({
         ▾
       </button>
       {open && (
-        <div className="menu__list doctabs__menu" role="menu" aria-label="Close several tabs">
+        <div
+          className="menu__list doctabs__menu"
+          role="menu"
+          aria-label={message('Close several tabs')}
+        >
           <CloseItems
             infos={infos}
             target={target}
@@ -296,7 +310,7 @@ function TabContextMenu({
       ref={ref}
       className="menu__list doctabs__menu doctabs__menu--context"
       role="menu"
-      aria-label="Tab"
+      aria-label={message('Tab')}
       style={{ left, top }}
     >
       <CloseItems infos={infos} target={menu.id} onChoose={onChoose} />
@@ -336,7 +350,7 @@ function ConfirmClose({
         aria-describedby="close-tabs-body"
       >
         <h2 id="close-tabs-title" className="dialog__title">
-          {count === 1 ? 'Close this tab?' : `Close ${String(count)} tabs?`}
+          {count === 1 ? message('Close this tab?') : message('Close {0} tabs?', [String(count)])}
         </h2>
         <p id="close-tabs-body" className="dialog__body">
           {count === 1 ? 'It has' : dirty === 1 ? '1 of them has' : `${String(dirty)} of them have`}{' '}
@@ -345,10 +359,10 @@ function ConfirmClose({
         </p>
         <div className="dialog__actions">
           <button ref={cancel} type="button" className="button" onClick={onCancel}>
-            Cancel
+            {message('Cancel')}
           </button>
           <button type="button" className="button button--primary" onClick={onConfirm}>
-            {count === 1 ? 'Close tab' : 'Close tabs'}
+            {count === 1 ? message('Close tab') : message('Close tabs')}
           </button>
         </div>
       </div>
@@ -434,7 +448,7 @@ function DocumentTab({
       >
         {name}
         {dirty && (
-          <span className="doctabs__dirty" data-tip="Changed since the last download">
+          <span className="doctabs__dirty" data-tip={message('Changed since the last download')}>
             {' '}
             •
           </span>
@@ -443,8 +457,8 @@ function DocumentTab({
       <button
         type="button"
         className="doctabs__close"
-        aria-label={`Close ${name}`}
-        data-tip="Close this tab (the document stays stored in this browser)"
+        aria-label={message('Close {0}', [name])}
+        data-tip={message('Close this tab (the document stays stored in this browser)')}
         onClick={() => {
           editorStore.closeDocument(state.documentId);
         }}

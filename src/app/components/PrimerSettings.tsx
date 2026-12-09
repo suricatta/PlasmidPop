@@ -10,6 +10,7 @@ import {
   restorePrimerSetting,
   samePrimerCriteria,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { editorStore } from '../state/editorStore';
 import { useRemembered } from '../state/panelMemory';
@@ -120,11 +121,12 @@ function DefaultMarker({
     <button
       type="button"
       className="button button--quiet button--small primer-settings__default"
-      aria-label={`Restore default ${value} for ${label}`}
-      data-tip={`Restore the default, ${value}`}
+      aria-label={message('Restore default {0} for {1}', [value, label])}
+      data-tip={message('Restore the default, {0}', [value])}
       onClick={onRestore}
     >
-      default {value}
+      {message('default') + ' '}
+      {value}
     </button>
   );
 }
@@ -244,7 +246,7 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
       <summary className="panel__details-summary">
         <span className="panel__details-title">
           Settings
-          {!isDefault && <span className="panel__details-flag">changed</span>}
+          {!isDefault && <span className="panel__details-flag">{message('changed')}</span>}
         </span>
         {!isDefault && (
           <span className="panel__details-note">
@@ -263,12 +265,12 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
       <div className="panel__form panel__details-body">
         {cloning !== undefined && (
           <>
-            <span className="panel__form-heading">Cloning ends</span>
-            <span className="panel__form-label">Padding</span>
+            <span className="panel__form-heading">{message('Cloning ends')}</span>
+            <span className="panel__form-label">{message('Padding')}</span>
             <span className="panel__form-range">
               <NumberBox
                 value={cloning.padding}
-                label="Padding bases 5′ of each site"
+                label={message('Padding bases 5′ of each site')}
                 onCommit={(v) => {
                   cloning.onChange({
                     padding: Math.max(0, Math.min(20, Math.round(v))),
@@ -276,12 +278,12 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
                   });
                 }}
               />{' '}
-              nt 5′ of each site, raised for an enzyme that cuts poorly near an end
+              {message('nt 5′ of each site, raised for an enzyme that cuts poorly near an end')}
               {cloning.padding !== 6 && (
                 <>
                   {' '}
                   <DefaultMarker
-                    label="Padding"
+                    label={message('Padding')}
                     value="6"
                     onRestore={() => {
                       cloning.onChange({
@@ -293,7 +295,7 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
                 </>
               )}
             </span>
-            <span className="panel__form-label">Junction</span>
+            <span className="panel__form-label">{message('Junction')}</span>
             <span className="panel__form-range">
               <label className="panel__form-check">
                 <input
@@ -306,13 +308,13 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
                     });
                   }}
                 />
-                pick padding that makes no new site where padding, site and insert meet
+                {message('pick padding that makes no new site where padding, site and insert meet')}
               </label>
               {!cloning.avoidJunctionSites && (
                 <>
                   {' '}
                   <DefaultMarker
-                    label="Junction"
+                    label={message('Junction')}
                     value="on"
                     onRestore={() => {
                       cloning.onChange({ padding: cloning.padding, avoidJunctionSites: true });
@@ -322,12 +324,13 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
               )}
             </span>
             <span className="panel__form-hint">
-              Padding and the junction rule are cloning-only; the rest below is shared with the
-              plain mode and judges the annealing part of each primer.
+              {message(
+                'Padding and the junction rule are cloning-only; the rest below is shared with the plain mode and judges the annealing part of each primer.',
+              )}
             </span>
           </>
         )}
-        <span className="panel__form-label">Length</span>
+        <span className="panel__form-label">{message('Length')}</span>
         <span className="panel__form-range">
           {field('minLength', 'Shortest primer')}–{field('maxLength', 'Longest primer')} nt
           {mark('length')}
@@ -347,24 +350,26 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
           {mark('tmDifference')}
         </span>
 
-        <span className={`panel__form-label${dim}`}>Product</span>
+        <span className={`panel__form-label${dim}`}>{message('Product')}</span>
         <span className={`panel__form-range${dim}`}>
           {field('minProduct', 'Shortest product', 1, true, off)}–
           {field('maxProduct', 'Longest product', 1, true, off)} bp{!off && mark('product')}
         </span>
 
-        <span className={`panel__form-heading${dim}`}>Where to look</span>
-        <span className={`panel__form-label${dim}`}>Forward</span>
+        <span className={`panel__form-heading${dim}`}>{message('Where to look')}</span>
+        <span className={`panel__form-label${dim}`}>{message('Forward')}</span>
         <span className={`panel__form-range${dim}`}>
           {regionField('forwardRegion', 'near', 'Forward primer, nearest to the start')}–
-          {regionField('forwardRegion', 'far', 'Forward primer, farthest from the start')} bp before
-          start{!off && mark('forward')}
+          {regionField('forwardRegion', 'far', 'Forward primer, farthest from the start')}
+          {' ' + message('bp before start')}
+          {!off && mark('forward')}
         </span>
-        <span className={`panel__form-label${dim}`}>Reverse</span>
+        <span className={`panel__form-label${dim}`}>{message('Reverse')}</span>
         <span className={`panel__form-range${dim}`}>
           {regionField('reverseRegion', 'near', 'Reverse primer, nearest to the end')}–
-          {regionField('reverseRegion', 'far', 'Reverse primer, farthest from the end')} bp after
-          end{!off && mark('reverse')}
+          {regionField('reverseRegion', 'far', 'Reverse primer, farthest from the end')}
+          {' ' + message('bp after end')}
+          {!off && mark('reverse')}
         </span>
         {off && (
           <span className="panel__form-hint">
@@ -378,34 +383,39 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
           when amplifying an ORF from its start codon.
         </span>
 
-        <span className="panel__form-heading">Filters</span>
-        <span className="panel__form-label">Base run</span>
+        <span className="panel__form-heading">{message('Filters')}</span>
+        <span className="panel__form-label">{message('Base run')}</span>
         <span className="panel__form-range">
-          ≤ {field('maxHomopolymer', 'Longest run of one base')} of one base{mark('homopolymer')}
+          ≤ {field('maxHomopolymer', 'Longest run of one base')}
+          {' ' + message('of one base')}
+          {mark('homopolymer')}
         </span>
-        <span className="panel__form-label">Hairpin</span>
+        <span className="panel__form-label">{message('Hairpin')}</span>
         <span className="panel__form-range">
           ΔG &gt; {field('hairpinDg', 'Weakest hairpin free energy refused, kcal/mol', 0.5)}{' '}
           kcal/mol{mark('hairpinDg')}
         </span>
-        <span className="panel__form-label">Hairpin Tm</span>
+        <span className="panel__form-label">{message('Hairpin Tm')}</span>
         <span className="panel__form-range">
-          ≤ {field('hairpinTm', 'Highest hairpin melting temperature allowed, °C')} °C (Primer3
-          refuses above 47){mark('hairpinTm')}
+          ≤ {field('hairpinTm', 'Highest hairpin melting temperature allowed, °C')}
+          {' ' + message('°C (Primer3 refuses above 47)')}
+          {mark('hairpinTm')}
         </span>
-        <span className="panel__form-label">Dimer</span>
+        <span className="panel__form-label">{message('Dimer')}</span>
         <span className="panel__form-range">
-          ΔG &gt; {field('dimerDg', 'Weakest dimer free energy refused, kcal/mol', 0.5)} kcal/mol,
-          self or pair{mark('dimerDg')}
+          ΔG &gt; {field('dimerDg', 'Weakest dimer free energy refused, kcal/mol', 0.5)}
+          {' ' + message('kcal/mol, self or pair')}
+          {mark('dimerDg')}
         </span>
-        <span className="panel__form-label">3′ dimer</span>
+        <span className="panel__form-label">{message('3′ dimer')}</span>
         <span className="panel__form-range">
           ≤ {field('maxThreePrime', 'Longest 3′-end complementarity')} bp, or ΔG &gt;{' '}
-          {field('threePrimeDg', 'Weakest 3′ duplex free energy refused, kcal/mol', 0.5)} kcal/mol,
-          self or pair{mark('threePrimeDg')}
+          {field('threePrimeDg', 'Weakest 3′ duplex free energy refused, kcal/mol', 0.5)}
+          {' ' + message('kcal/mol, self or pair')}
+          {mark('threePrimeDg')}
           {mark('threePrime')}
         </span>
-        <span className="panel__form-label">GC clamp</span>
+        <span className="panel__form-label">{message('GC clamp')}</span>
         <span className="panel__form-range">
           <label className="panel__form-check">
             <input
@@ -415,11 +425,11 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
                 set({ ...c, requireGcClamp: e.target.checked });
               }}
             />
-            required
+            {message('required')}
           </label>
           {mark('gcClamp')}
         </span>
-        <span className="panel__form-label">Elsewhere</span>
+        <span className="panel__form-label">{message('Elsewhere')}</span>
         <span className="panel__form-range">
           <label className="panel__form-check">
             <input
@@ -429,7 +439,7 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
                 set({ ...c, requireSpecific: e.target.checked });
               }}
             />
-            refuse a primer that also binds elsewhere
+            {message('refuse a primer that also binds elsewhere')}
           </label>
           {mark('specific')}
         </span>
@@ -443,7 +453,7 @@ export function PrimerSettings({ criteria: c, cloning }: Props) {
           cloning?.onChange({ padding: 6, avoidJunctionSites: true });
         }}
       >
-        Reset to defaults
+        {message('Reset to defaults')}
       </button>
     </details>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { type PrimerReport, type SeqDocument, formatDg } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { addFeaturesAsOneStep } from '../state/featureSteps';
 import { savePrimers } from '../state/primerCollection';
@@ -19,8 +20,8 @@ export function ProbeBox({
       className={`panel__search panel__mono-input primers__paste${className === undefined ? '' : ` ${className}`}`}
       rows={2}
       spellCheck={false}
-      placeholder="Paste a primer, 5′ to 3′"
-      aria-label="Primer sequence"
+      placeholder={message('Paste a primer, 5′ to 3′')}
+      aria-label={message('Primer sequence')}
       value={probe.probe}
       onChange={(e) => {
         probe.setProbe(e.target.value);
@@ -64,13 +65,15 @@ export function PrimerCheck({ doc, probe }: Props) {
         <ProbeBox probe={probe} />
         {live && (
           <>
-            <p className="statline" aria-label="Primer summary">
+            <p className="statline" aria-label={message('Primer summary')}>
               <span>{report.length} nt</span>
-              <span data-tip="Melting temperature, nearest-neighbour">{tmText(report)}</span>
-              <span data-tip="GC content">{gcText(report)}</span>
+              <span data-tip={message('Melting temperature, nearest-neighbour')}>
+                {tmText(report)}
+              </span>
+              <span data-tip={message('GC content')}>{gcText(report)}</span>
               {report.gcClamp && (
-                <span className="dt__ok" data-tip="Ends in G or C">
-                  clamp
+                <span className="dt__ok" data-tip={message('Ends in G or C')}>
+                  {message('clamp')}
                 </span>
               )}
               {report.degenerate > 0 && (
@@ -81,7 +84,7 @@ export function PrimerCheck({ doc, probe }: Props) {
                 </span>
               )}
             </p>
-            <ul className="warns" aria-label="Warnings">
+            <ul className="warns" aria-label={message('Warnings')}>
               {report.warnings.map((w) => (
                 <li key={w} className="warns__warn">
                   {w}
@@ -91,8 +94,13 @@ export function PrimerCheck({ doc, probe }: Props) {
                 className="warns__ok"
                 data-tip="Free energy of the best hairpin and self-dimer, kcal/mol (more negative is more stable), and the 3′-end self-pairing, bp"
               >
-                {report.hairpinDg === 0 ? 'No hairpin' : `Hairpin ΔG ${formatDg(report.hairpinDg)}`}
-                , self-dimer ΔG {formatDg(report.selfDimerDg)}, 3′ dimer {report.threePrimeSelf} bp
+                {report.hairpinDg === 0
+                  ? message('No hairpin')
+                  : message('Hairpin ΔG {0}', [formatDg(report.hairpinDg)])}
+                {message(', self-dimer ΔG') + ' '}
+                {formatDg(report.selfDimerDg)}
+                {message(', 3′ dimer') + ' '}
+                {report.threePrimeSelf} bp
               </li>
             </ul>
             <div className="actions">
@@ -100,7 +108,7 @@ export function PrimerCheck({ doc, probe }: Props) {
                 <button
                   type="button"
                   className="button button--small"
-                  data-tip="Annotate every site as a primer_bind feature, one undo step"
+                  data-tip={message('Annotate every site as a primer_bind feature, one undo step')}
                   onClick={() => {
                     // One click, so one Undo takes every site back (#96).
                     addFeaturesAsOneStep(
@@ -109,13 +117,15 @@ export function PrimerCheck({ doc, probe }: Props) {
                     );
                   }}
                 >
-                  Add {sites.length === 1 ? 'site' : 'sites'} as primer_bind
+                  {message('Add') + ' '}
+                  {sites.length === 1 ? message('site') : message('sites')}
+                  {' ' + message('as primer_bind')}
                 </button>
               )}
               <button
                 type="button"
                 className="button button--quiet button--small"
-                data-tip="Keep this primer in My primers, in this browser"
+                data-tip={message('Keep this primer in My primers, in this browser')}
                 onClick={() => {
                   void savePrimers(
                     [{ name: '', sequence: report.sequence, notes: '' }],
@@ -129,7 +139,7 @@ export function PrimerCheck({ doc, probe }: Props) {
                   });
                 }}
               >
-                Save to My primers
+                {message('Save to My primers')}
               </button>
             </div>
             {saved !== null && (
@@ -143,24 +153,30 @@ export function PrimerCheck({ doc, probe }: Props) {
       {live && (
         <div className="checkgrid__sites">
           <div className="subhead">
-            Binding sites
-            <span className="dnote" data-tip="Both strands, through the origin of a circle">
-              3′ end exact, ≤ 2 mismatches
+            {message('Binding sites')}
+            <span
+              className="dnote"
+              data-tip={message('Both strands, through the origin of a circle')}
+            >
+              {message('3′ end exact, ≤ 2 mismatches')}
             </span>
           </div>
           {report.length < 8 ? (
-            <p className="dnote">At least 8 bases are needed to search.</p>
+            <p className="dnote">{message('At least 8 bases are needed to search.')}</p>
           ) : sites.length === 0 ? (
-            <p className="dnote">None on {doc.name}.</p>
+            <p className="dnote">
+              {message('None on') + ' '}
+              {doc.name}.
+            </p>
           ) : (
-            <table className="sites" aria-label="Binding sites">
+            <table className="sites" aria-label={message('Binding sites')}>
               <thead>
                 <tr>
                   <th>
-                    <span className="visually-hidden">Strand</span>
+                    <span className="visually-hidden">{message('Strand')}</span>
                   </th>
-                  <th>Position</th>
-                  <th>Mismatches</th>
+                  <th>{message('Position')}</th>
+                  <th>{message('Mismatches')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,7 +187,7 @@ export function PrimerCheck({ doc, probe }: Props) {
                       <button
                         type="button"
                         className="link link--mono"
-                        data-tip="Select the bases it anneals to"
+                        data-tip={message('Select the bases it anneals to')}
                         onClick={() => {
                           goToSite(s);
                         }}
@@ -179,14 +195,14 @@ export function PrimerCheck({ doc, probe }: Props) {
                         {siteSpan(s, doc.length)}
                       </button>
                     </td>
-                    <td>{s.mismatches === 0 ? 'exact' : s.mismatches}</td>
+                    <td>{s.mismatches === 0 ? message('exact') : s.mismatches}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
           <p className="dnote checkgrid__note">
-            The whole oligo must match; for a tailed cloning primer use Cloning ▸ PCR.
+            {message('The whole oligo must match; for a tailed cloning primer use Cloning ▸ PCR.')}
           </p>
         </div>
       )}

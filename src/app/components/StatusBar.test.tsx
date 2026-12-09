@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { SeqDocument, documentChecksum } from '@/core';
+import { PRIMER_LENGTH_LIMITS, SeqDocument, documentChecksum, meltingTemperature } from '@/core';
+import { setLanguage } from '@/i18n/language';
 
 import { editorStore } from '../state/editorStore';
 import { StatusBar } from './StatusBar';
@@ -71,7 +72,7 @@ describe('the status bar checksum', () => {
   });
 });
 
-describe("the selection's GC in the status bar (item 75)", () => {
+describe('selection details in the status bar', () => {
   const open = (doc: SeqDocument, start: number, end: number): void => {
     act(() => {
       editorStore.closeAllDocuments();
@@ -79,6 +80,55 @@ describe("the selection's GC in the status bar (item 75)", () => {
       editorStore.setSelection({ start, end });
     });
   };
+
+  it.each(['sequence', 'map'] as const)('shows the selected DNA Tm in %s view', (view) => {
+    open(SeqDocument.create({ sequence: 'GGACTAACGTCC', topology: 'linear' }), 2, 10);
+    act(() => {
+      editorStore.setView(view);
+    });
+    render(<StatusBar doc={editorStore.getState().history?.present ?? null} />);
+    const tm = meltingTemperature('ACTAACGT').toFixed(1);
+    expect(screen.getByText(`Estimated Tm: ${tm} °C`).parentElement?.textContent).toContain(
+      '8 bp selected, 3 to 10',
+    );
+  });
+
+  it('estimates Tm for the wrapped bases and uses the active language', () => {
+    open(SeqDocument.create({ sequence: 'AACGTGGACT', topology: 'circular' }), 7, 15);
+    act(() => {
+      setLanguage('zh-CN');
+    });
+    try {
+      render(<StatusBar doc={editorStore.getState().history?.present ?? null} />);
+      const tm = meltingTemperature('ACTAACGT').toFixed(1);
+      const estimate = screen.getByText(`估算 Tm：${tm} °C`);
+      expect(estimate.parentElement?.textContent).toContain('从 8 到 5');
+      expect(estimate).toHaveAttribute('data-tip', expect.stringContaining('50 mM'));
+    } finally {
+      act(() => {
+        setLanguage('en');
+      });
+    }
+  });
+
+  it.each([
+    ['a single base', 'A'],
+    ['an ambiguous base', 'ACTNACGT'],
+    ['a long interval', 'A'.repeat(PRIMER_LENGTH_LIMITS.max + 1)],
+  ])('explains why Tm is unavailable for %s', (_reason, sequence) => {
+    open(SeqDocument.create({ sequence, topology: 'linear' }), 0, sequence.length);
+    render(<StatusBar doc={editorStore.getState().history?.present ?? null} />);
+    expect(screen.getByText('Tm unavailable')).toHaveAttribute(
+      'data-tip',
+      expect.stringContaining(`2–${PRIMER_LENGTH_LIMITS.max} unambiguous DNA bases`),
+    );
+  });
+
+  it('omits Tm for a protein selection', () => {
+    open(SeqDocument.create({ sequence: 'ACGT', alphabet: 'protein', topology: 'linear' }), 0, 4);
+    render(<StatusBar doc={editorStore.getState().history?.present ?? null} />);
+    expect(screen.queryByText(/Tm/)).toBeNull();
+  });
 
   it('gives the GC of what is selected', () => {
     open(SeqDocument.create({ sequence: 'GGCCAATT', topology: 'linear' }), 0, 6);
@@ -116,6 +166,7 @@ describe("the selection's GC in the status bar (item 75)", () => {
       <StatusBar doc={editorStore.getState().history?.present ?? null} />,
     );
     expect(container.textContent).not.toContain('GC');
+    expect(container.textContent).not.toContain('Tm');
   });
 });
 

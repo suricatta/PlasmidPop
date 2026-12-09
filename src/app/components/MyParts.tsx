@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { pickerAccept } from '../pickerAccept';
 
 import { type MyPart, type PartDraft } from '@/core';
+import { message } from '@/i18n/messages';
 import {
   FormatError,
   pairPlannotateFiles,
@@ -25,7 +26,7 @@ const LISTED = 50;
 export function MyPartsSection() {
   const [open, setOpen] = useState(false);
   return (
-    <section className="my-parts" aria-label="My parts">
+    <section className="my-parts" aria-label={message('My parts')}>
       <button
         type="button"
         className="button button--quiet button--small my-parts__toggle"
@@ -35,7 +36,8 @@ export function MyPartsSection() {
           setOpen(!open);
         }}
       >
-        My parts {open ? '▾' : '▸'}
+        {message('My parts') + ' '}
+        {open ? '▾' : '▸'}
       </button>
       {open && <MyPartsBody />}
     </section>
@@ -294,7 +296,7 @@ function PartRow({ part }: { readonly part: MyPart }) {
           void myPartsStore.remove([part.id]);
         }}
       >
-        Remove
+        {message('Remove')}
       </button>
     </li>
   );

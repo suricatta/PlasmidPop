@@ -1,6 +1,8 @@
 import {
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -54,7 +56,7 @@ import {
   overlayLanes,
   overlaysPerRow,
 } from '@/view/overlay';
-import { groupFeatures, groupTip } from '@/view/featureGroups';
+import { featureForHit, groupFeatures, groupTip } from '@/view/featureGroups';
 import { planTranscripts, showTranscripts } from '@/view/transcriptPick';
 import { drawableFeatures } from '@/view/visibleFeatures';
 
@@ -72,6 +74,7 @@ import {
   typeText,
 } from '../editing';
 import { openPastedText } from '../openFile';
+import { CanvasContextMenu, type CanvasMenuTarget } from './AnnotationContextMenu';
 import { useEditDiff } from '../state/editDiff';
 import { readLinearTheme } from './linearTheme';
 import { SelectionBar } from './SelectionBar';
@@ -141,6 +144,10 @@ const SELECTION_BAR_WIDTH = 370;
 const STYLE_MENU_HEIGHT = 420;
 
 export function LinearSequenceView({ doc, reader = false }: Props) {
+  const [contextMenu, setContextMenu] = useState<CanvasMenuTarget | null>(null);
+  const closeContextMenu = useCallback(() => {
+    setContextMenu(null);
+  }, []);
   const {
     selection,
     showComplement: complementPref,
@@ -1187,6 +1194,45 @@ export function LinearSequenceView({ doc, reader = false }: Props) {
     },
   });
 
+  const onContextMenu = (e: ReactMouseEvent<HTMLCanvasElement>): void => {
+    // A resting finger is ours: Android answers it with a context
+    // menu (and iOS with a callout) unless told not to.
+    if (touchTap.current !== null || touchSelect.current !== null) {
+      e.preventDefault();
+      return;
+    }
+    closeContextMenu();
+    if (reader || dragging) return;
+    const pt = pointAt(e.currentTarget, e.clientX, e.clientY);
+    const hit = layout.hitTest(pt.x, pt.y);
+    // The transcript letters are a codon target, not an annotation bar.
+    const drawn = hit.kind === 'lane' ? featureAtHit(hit) : undefined;
+    const feature =
+      drawn === undefined
+        ? undefined
+        : featureForHit(grouped, drawn.id, (id) => doc.getFeature(id));
+    const row = layout.rowAtY(pt.y);
+    const column = row === undefined ? -1 : Math.floor(layout.offsetAtX(row, pt.x));
+    const selected =
+      selection !== null &&
+      !isEmptyRange(selection) &&
+      row !== undefined &&
+      column >= 0 &&
+      column < row.end - row.start &&
+      pt.y >= layout.forwardTextTop(row) &&
+      pt.y < row.top + row.height - layout.metrics.rowGap &&
+      rangeContains(selection, row.start + column, doc.length);
+    if (feature === undefined && !selected) return;
+    e.preventDefault();
+    setContextMenu({
+      doc,
+      x: e.clientX,
+      y: e.clientY,
+      ...(feature === undefined ? {} : { feature }),
+      ...(selected ? { selection } : {}),
+    });
+  };
+
   const bar = reader || dragging ? null : selectionBarPlace();
 
   return (
@@ -1195,6 +1241,7 @@ export function LinearSequenceView({ doc, reader = false }: Props) {
       className="seq-view"
       tabIndex={0}
       onScroll={(e) => {
+        closeContextMenu();
         const { scrollTop: top, scrollLeft: left } = e.currentTarget;
         setScrollTop(top);
         setScrollLeft(left);
@@ -1227,12 +1274,11 @@ export function LinearSequenceView({ doc, reader = false }: Props) {
             if (e.pointerType !== 'touch') hideFollowTooltip();
             setCursor('text');
           }}
-          onContextMenu={(e) => {
-            // A resting finger is ours: Android answers it with a context
-            // menu (and iOS with a callout) unless told not to.
-            if (touchTap.current !== null || touchSelect.current !== null) e.preventDefault();
-          }}
+          onContextMenu={onContextMenu}
         />
+        {contextMenu?.doc === doc && !reader && (
+          <CanvasContextMenu target={contextMenu} onClose={closeContextMenu} />
+        )}
         {bar !== null && selection !== null && (
           <SelectionBar
             doc={doc}

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { message } from '@/i18n/messages';
+
 import { BENCH_REACTIONS } from '../state/cloningReaction';
 import { editorStore } from '../state/editorStore';
 import { useEditorState } from '../state/useEditorStore';
@@ -38,12 +40,12 @@ export function Bench() {
   const [productSlot, setProductSlot] = useState<HTMLElement | null>(null);
   return (
     <div className="bench" aria-label="Cloning Bench">
-      <section className="bench__column bench__parts" aria-label="Parts">
+      <section className="bench__column bench__parts" aria-label={message('Parts')}>
         <ShelfPanel />
       </section>
-      <section className="bench__column bench__reaction" aria-label="Reaction">
+      <section className="bench__column bench__reaction" aria-label={message('Reaction')}>
         <div className="panel__section">
-          <div className="segmented" role="group" aria-label="Reaction">
+          <div className="segmented" role="group" aria-label={message('Reaction')}>
             {BENCH_REACTIONS.map((r) => (
               <button
                 key={r.value}
@@ -80,7 +82,7 @@ export function Bench() {
       </section>
       <section
         className="bench__column bench__product"
-        aria-label="What it makes"
+        aria-label={message('What it makes')}
         ref={setProductSlot}
       />
     </div>

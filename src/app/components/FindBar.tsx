@@ -9,6 +9,7 @@ import {
   findSequenceMatches,
   looksLikeSequence,
 } from '@/core';
+import { message } from '@/i18n/messages';
 import { type OverlaySpan } from '@/view/overlay';
 
 import { editorStore } from '../state/editorStore';
@@ -141,9 +142,11 @@ export function FindBar({ doc }: Props) {
         type="search"
         spellCheck={false}
         placeholder={
-          protein ? 'Find residues or a feature name' : 'Find bases (IUPAC) or a feature name'
+          protein
+            ? message('Find residues or a feature name')
+            : message('Find bases (IUPAC) or a feature name')
         }
-        aria-label="Find"
+        aria-label={message('Find')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -155,14 +158,18 @@ export function FindBar({ doc }: Props) {
         {trimmed === ''
           ? ''
           : hits.length === 0
-            ? 'No matches'
-            : `${shown} of ${hits.length}${current === null ? '' : `, ${current.label}`}`}
+            ? message('No matches')
+            : message('{0} of {1}{2}', [
+                shown,
+                hits.length,
+                current === null ? '' : `, ${current.label}`,
+              ])}
       </span>
       <button
         type="button"
         className="button button--small"
         disabled={hits.length === 0}
-        aria-label="Previous match"
+        aria-label={message('Previous match')}
         onClick={() => {
           step(-1);
         }}
@@ -173,7 +180,7 @@ export function FindBar({ doc }: Props) {
         type="button"
         className="button button--small"
         disabled={hits.length === 0}
-        aria-label="Next match"
+        aria-label={message('Next match')}
         onClick={() => {
           step(1);
         }}
@@ -183,12 +190,12 @@ export function FindBar({ doc }: Props) {
       <button
         type="button"
         className="button button--quiet button--small"
-        aria-label="Close find"
+        aria-label={message('Close find')}
         onClick={() => {
           editorStore.setFindOpen(false);
         }}
       >
-        Close
+        {message('Close')}
       </button>
     </div>
   );

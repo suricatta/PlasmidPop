@@ -17,6 +17,7 @@ import {
   residueBlocks,
   translateSixFrames,
 } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { copyText } from '../clipboard';
 import { downloadText } from '../saveFile';
@@ -39,7 +40,7 @@ function highlightStops(protein: string): ReactNode[] {
     if (aa === STOP) {
       if (run !== '') out.push(run);
       out.push(
-        <span key={key++} className="frame__stop" aria-label="stop">
+        <span key={key++} className="frame__stop" aria-label={message('stop')}>
           {STOP}
         </span>,
       );
@@ -90,7 +91,7 @@ function FrameRow({ frame, numbered, onOpen }: FrameRowProps) {
   const label = frameLabel(frame.frame);
   const stops = frame.stops === 1 ? '1 stop' : `${frame.stops.toLocaleString()} stops`;
   return (
-    <section className="frame" aria-label={`Frame ${label}`}>
+    <section className="frame" aria-label={message('Frame {0}', [label])}>
       <h3 className="panel__heading frame__heading">
         <span
           className={`frame__label${frame.strand === 'reverse' ? ' frame__label--reverse' : ''}`}
@@ -105,10 +106,12 @@ function FrameRow({ frame, numbered, onOpen }: FrameRowProps) {
             type="button"
             className="button button--small"
             disabled={frame.protein === ''}
-            data-tip={`Open frame ${label} as a protein document of its own, stops and all`}
+            data-tip={message('Open frame {0} as a protein document of its own, stops and all', [
+              label,
+            ])}
             onClick={onOpen}
           >
-            Open as protein
+            {message('Open as protein')}
           </button>
           <button
             type="button"
@@ -118,12 +121,12 @@ function FrameRow({ frame, numbered, onOpen }: FrameRowProps) {
               copyText(frame.protein);
             }}
           >
-            Copy
+            {message('Copy')}
           </button>
         </span>
       </h3>
       {frame.protein === '' ? (
-        <p className="panel__note">Fewer than three bases in this frame.</p>
+        <p className="panel__note">{message('Fewer than three bases in this frame.')}</p>
       ) : (
         <p className={`panel__protein frame__protein${blocks ? ' frame__protein--numbered' : ''}`}>
           {blocks ? numberedProtein(frame.protein) : highlightStops(frame.protein)}
@@ -160,11 +163,11 @@ export function TranslatePanel({ doc }: Props) {
   );
 
   const codingList = coding.length > 0 && (
-    <section aria-label="Coding features">
+    <section aria-label={message('Coding features')}>
       <h3 className="panel__heading">
-        CDS features
+        {message('CDS features')}
         <span className="panel__heading-note">
-          {hasSelection ? 'in the selection' : 'in the sequence'}
+          {hasSelection ? message('in the selection') : message('in the sequence')}
         </span>
       </h3>
       <ul className="coding-list">
@@ -181,12 +184,15 @@ export function TranslatePanel({ doc }: Props) {
               <button
                 type="button"
                 className="button button--small"
-                data-tip={`Translate ${name} with its own genetic code and open the protein in a tab of its own`}
+                data-tip={message(
+                  'Translate {0} with its own genetic code and open the protein in a tab of its own',
+                  [name],
+                )}
                 onClick={() => {
                   editorStore.openProtein(proteinFromCds(doc, f), 'cds');
                 }}
               >
-                Open as protein
+                {message('Open as protein')}
               </button>
               <RecodeCds doc={doc} feature={f} />
             </li>
@@ -202,8 +208,8 @@ export function TranslatePanel({ doc }: Props) {
         {codingList}
         <p className="panel__note">
           {hasSelection
-            ? 'Select at least three bases to translate them.'
-            : 'Open or type a sequence of at least three bases to translate it.'}
+            ? message('Select at least three bases to translate them.')
+            : message('Open or type a sequence of at least three bases to translate it.')}
         </p>
       </div>
     );
@@ -229,7 +235,7 @@ export function TranslatePanel({ doc }: Props) {
     <div className="panel">
       <div className="panel__controls">
         <span className="frame__range">
-          {hasSelection ? 'Selection' : 'Whole sequence'}{' '}
+          {hasSelection ? message('Selection') : message('Whole sequence')}{' '}
           <span className="panel__heading-note">
             {from.toLocaleString()}–{to.toLocaleString()} · {dna.length.toLocaleString()} bp
           </span>
@@ -243,15 +249,16 @@ export function TranslatePanel({ doc }: Props) {
               downloadText(sixFrameFileName(doc, range), sixFrameFasta(doc, range, frames, table));
             }}
           >
-            Export FASTA
+            {message('Export FASTA')}
           </button>
         </div>
       </div>
       {codingList}
       {!hasSelection && (
         <p className="panel__note">
-          Nothing is selected, so the whole sequence is translated. Select a range in the sequence
-          view to translate just that part.
+          {message(
+            'Nothing is selected, so the whole sequence is translated. Select a range in the sequence view to translate just that part.',
+          )}
         </p>
       )}
       {frames.map((f) => (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { type SeqDocument, diffDocuments, isUnchanged } from '@/core';
+import { message } from '@/i18n/messages';
 
 import { DiffReview } from './DiffReview';
 
@@ -97,7 +98,7 @@ export function HistoryStepDialog({ before, after, title, label, mode = 'step', 
         </div>
         <div className="dialog__actions">
           <button ref={closeRef} type="button" className="button button--primary" onClick={onClose}>
-            Close
+            {message('Close')}
           </button>
         </div>
       </div>
