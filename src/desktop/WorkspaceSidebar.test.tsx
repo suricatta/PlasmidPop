@@ -230,7 +230,7 @@ it('browses stored files from the folded sidebar without leaving the active docu
   expect(screen.queryByRole('dialog', { name: 'All files' })).not.toBeInTheDocument();
   expect(tabs.getByRole('tab', { selected: true })).toBe(active);
 
-  fireEvent.click(screen.getByRole('button', { name: 'PlasmidPop' }));
+  fireEvent.click(screen.getByRole('button', { name: 'PlasmidDesk' }));
   expect(screen.getByText('No sequence open')).toBeInTheDocument();
   expect(active).toBeInTheDocument();
   fireEvent.click(await screen.findByRole('button', { name: 'Browse all files…' }));

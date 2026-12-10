@@ -14,6 +14,8 @@ compares with SnapGene, ApE, Benchling and Serial Cloner:
 
 **Try it:** https://booneandrewslab.github.io/PlasmidPop/
 
+**Windows desktop preview:** [PlasmidDesk](DESKTOP.md) is this fork's unofficial desktop app, based on PlasmidPop. The upstream web app remains PlasmidPop.
+
 <a href="https://booneandrewslab.github.io/PlasmidPop/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.png" />

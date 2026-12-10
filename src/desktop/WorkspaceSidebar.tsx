@@ -435,7 +435,7 @@ function WorkspaceSidebarInner(): ReactElement {
       className="desktop-ws__files"
       aria-haspopup="dialog"
       aria-label={message('File library')}
-      data-tip={message('Browse files stored in PlasmidPop')}
+      data-tip={message('Browse files stored in {0}', [__DESKTOP_PRODUCT_NAME__])}
       onClick={() => {
         editorStore.showFileLibrary(true);
       }}

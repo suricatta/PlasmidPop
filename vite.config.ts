@@ -33,6 +33,9 @@ import { fillValidationMarker, validationMarkdown } from './scripts/validationTo
  * Set BASE_PATH in the environment at build time; defaults to the root.
  */
 const base = process.env['BASE_PATH'] ?? '/';
+const desktop = JSON.parse(
+  readFileSync(new URL('./src-tauri/tauri.conf.json', import.meta.url), 'utf8'),
+) as { productName: string; version: string };
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -214,16 +217,10 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   base,
   define: {
-    // Shown in the guide's header, so a user or a bug report can say which
-    // release they are on. package.json is the one place it is written.
+    // The web release is separate from the desktop release.
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __DESKTOP_VERSION__: JSON.stringify(
-      (
-        JSON.parse(
-          readFileSync(new URL('./src-tauri/tauri.conf.json', import.meta.url), 'utf8'),
-        ) as { version: string }
-      ).version,
-    ),
+    __DESKTOP_PRODUCT_NAME__: JSON.stringify(desktop.productName),
+    __DESKTOP_VERSION__: JSON.stringify(desktop.version),
     // The day this build was made, for the problem report's first line (#459).
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
     // The generated tables of the guide's Validation page (item 142), counted

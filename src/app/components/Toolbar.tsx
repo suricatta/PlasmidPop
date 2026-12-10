@@ -98,14 +98,20 @@ export function Toolbar({ doc }: Props) {
           className="toolbar__home"
           data-tip={
             front === 'files'
-              ? message('PlasmidPop: the file list')
+              ? desktop
+                ? message('{0}: the file list', [__DESKTOP_PRODUCT_NAME__])
+                : message('PlasmidPop: the file list')
               : message('Show files (the open tabs stay open)')
           }
           onClick={() => {
             editorStore.showFiles();
           }}
         >
-          <Logo />
+          {desktop ? (
+            <span className="toolbar__desktop-name">{__DESKTOP_PRODUCT_NAME__}</span>
+          ) : (
+            <Logo />
+          )}
         </button>
       </h1>
       {doc !== null && (

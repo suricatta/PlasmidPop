@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { isLanguage, setLanguage, translate, useLanguage } from '@/i18n/language';
+import { isLanguage, setLanguage, useLanguage } from '@/i18n/language';
 import { isTauriDesktop } from '@/desktop/bridge';
 import { message } from '@/i18n/messages';
 
@@ -80,9 +80,17 @@ export function Settings() {
                 </select>
               </label>
               {isTauriDesktop() && (
-                <p className="panel__note">
-                  {translate('Desktop version', '桌面版版本')} {__DESKTOP_VERSION__}
-                </p>
+                <section aria-labelledby="app-about-title">
+                  <h3 id="app-about-title">{message('About')}</h3>
+                  <p className="panel__note">
+                    {__DESKTOP_PRODUCT_NAME__} {__DESKTOP_VERSION__}
+                  </p>
+                  <p className="panel__note">
+                    {message(
+                      'An unofficial desktop fork of PlasmidPop by Matej Usaj and PlasmidPop contributors. Licensed under MIT.',
+                    )}
+                  </p>
+                </section>
               )}
             </div>
             <div className="dialog__actions">

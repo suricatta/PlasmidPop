@@ -60,6 +60,32 @@ describe('the toolbar says what the edit marks cannot (#31)', () => {
     expect(screen.getByRole('img', { name: 'PlasmidPop' })).toBeTruthy();
   });
 
+  it('shows the desktop brand on the home button without the web wordmark', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    try {
+      render(<Bar />);
+      expect(screen.getByRole('button', { name: 'PlasmidDesk' })).toHaveTextContent('PlasmidDesk');
+      expect(screen.queryByRole('img', { name: 'PlasmidPop' })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('identifies the desktop release and credits PlasmidPop in Settings', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    try {
+      render(<Bar />);
+      fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+      const settings = screen.getByRole('dialog', { name: 'Settings' });
+      expect(settings).toHaveTextContent('PlasmidDesk 1.28.6');
+      expect(settings).toHaveTextContent('Matej Usaj and PlasmidPop contributors');
+      expect(settings).toHaveTextContent('PlasmidPop');
+      expect(settings).toHaveTextContent('MIT');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('marks a rename on the name, saying what it was', () => {
     const { container } = render(<Bar />);
     act(() => {

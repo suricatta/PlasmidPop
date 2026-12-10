@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import { isTauriDesktop } from '@/desktop/bridge';
 import { message } from '@/i18n/messages';
 
 import { analytics } from '../analytics';
@@ -148,8 +149,9 @@ export function HelpDialog({ initialPage, onClose }: Props) {
             {message('PlasmidPop guide')}
           </h1>
           <span className="help__version">
-            {message('Version') + ' '}
-            {__APP_VERSION__}
+            {isTauriDesktop()
+              ? `${__DESKTOP_PRODUCT_NAME__} ${__DESKTOP_VERSION__}`
+              : `${message('Version')} ${__APP_VERSION__}`}
           </span>
           {/* The standalone tutorials (#312): a page of the site, not of the dialog. */}
           <a

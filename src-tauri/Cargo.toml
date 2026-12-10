@@ -1,7 +1,7 @@
 [package]
 name = "plasmidpop-desktop"
-version = "1.28.5"
-description = "PlasmidPop Desktop - Local-first DNA sequence editor and plasmid viewer"
+version = "1.28.6"
+description = "PlasmidDesk - Local-first DNA sequence editor and plasmid viewer"
 authors = ["PlasmidPop Desktop"]
 edition = "2021"
 

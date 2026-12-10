@@ -177,6 +177,13 @@ button {
   display: block;
 }
 
+.toolbar__desktop-name {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .toolbar__home {
   display: block;
   padding: 2px 4px;
